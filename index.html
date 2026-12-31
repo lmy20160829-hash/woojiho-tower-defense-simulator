@@ -41,7 +41,9 @@
     padding:5px 13px;border-radius:999px;min-height:30px;white-space:nowrap;
   }
   .modes button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
-  .top-actions{display:flex;gap:8px}
+  .top-actions{display:flex;gap:8px;align-items:center}
+  .save-indicator{font-size:12px;font-weight:700;color:var(--good);white-space:nowrap;opacity:0;transition:opacity .3s ease}
+  .save-indicator.show{opacity:1}
   .ghost-btn{
     border:1px solid var(--line);background:var(--panel);color:var(--ink);
     border-radius:999px;padding:5px 11px;font-weight:600;font-size:12.5px;min-height:30px;
@@ -296,6 +298,7 @@
       <button id="tabSim" role="tab" aria-selected="false">밸런스 시뮬레이터</button>
     </div>
     <div class="top-actions">
+      <span class="save-indicator" id="saveIndicator" title="진행 상황이 이 브라우저에 자동으로 저장돼요">✓ 저장됨</span>
       <button class="ghost-btn" id="soundBtn" aria-pressed="false">소리 끔</button>
     </div>
   </div>
@@ -378,7 +381,7 @@
             <button class="ctl" id="restartBtn">다시 시작</button>
           </div>
           <div class="wave-preview" id="wavePreview"></div>
-          <p class="kbd-hint">키보드: 1~8 캐릭터 선택 · 방향키+Enter 배치 · U 업그레이드 · S 판매 · 스페이스 웨이브 시작/일시정지 · Esc 선택 취소</p>
+          <p class="kbd-hint">키보드: 1~0 캐릭터 선택 (9 러그풀 · 0 오버클럭) · 방향키+Enter 배치 · U 업그레이드 · S 판매 · 스페이스 웨이브 시작/일시정지 · Esc 선택 취소</p>
         </section>
 
         <section class="card" style="margin-top:10px" id="selCard">
@@ -391,7 +394,7 @@
       <div id="pvpPanel" class="hidden">
         <section class="card">
           <h2>AI와 PvP 전투</h2>
-          <p class="sub">왼쪽 파란 진영이 내 땅, 오른쪽 보라 진영이 AI 땅이에요. 내 진영에 캐릭터를 배치해 AI 팀에서 오는 몬스터(빨간 링)를 막는 게임이에요. <strong>플레이어는 몬스터를 소환할 수 없어요.</strong> 대신 보스 오버클럭을 처치할 때마다 AI 성에 1,000 피해가 들어가고(10번 처치하면 승리), 러그풀이 해킹한 적이 AI 성까지 닿아도 그 공격력만큼 피해를 줘요. 양쪽 성 체력은 모두 10,000이에요. AI 몬스터가 자주 몰려와요. <strong>보스 오버클럭을 누적 3마리 처치하면 파란 러그풀과 빨간 오버클럭 캐릭터 카드가 해금</strong>돼 우리 편으로 배치할 수 있어요(다시 시작해도 누적 처치 수는 유지되고, 잠긴 카드에 처치 수가 표시돼요). <strong>러그풀은 해킹 캐릭터</strong>예요: 전투 중 18초마다 화면에 있는 적 중 <strong>공격력이 가장 큰 적</strong>을 골라 파란 해킹 표시를 붙여 우리 편으로 만들어요. 해킹한 적은 방향을 바꿔 적들을 공격하고, AI 성까지 닿으면 자기 공격력만큼 AI 성에 피해를 줘요(우리 성은 공격하지 않아요). 단, <strong>보스 오버클럭은 방화벽이 강해 해킹할 수 없어요</strong> — 보스는 처치해야 해요. 해킹 쿨타임은 러그풀이 여러 개여도 함께 써서 계속 빼앗을 수는 없고, 평소에는 파란 전류 연쇄·느려짐 공격도 그대로 해요. <strong>PvP에서는 모든 캐릭터가 500골드 · 풀레벨</strong>로 바로 나와요. 내 캐릭터도 AI 캐릭터도 처음부터 최대 레벨 모습과 능력이라 업그레이드가 필요 없어요. 배치도 무제한이에요(비밀 코드면 골드도 무제한). 시작 골드 1,000으로 풀레벨 캐릭터 2개를 먼저 놓을 수 있어요. <strong>몬스터와 보스는 상대 팀(AI)에서만 나와요.</strong> 전투 시작 후 30초마다 AI 팀 보스 <strong>오버클럭</strong>이 내 성을 공격하러 오고, 10초 전에 예고가 떠요. 오버클럭은 날아오며 체력은 폭탄병 한 대 피해(34)의 30배인 1,020이고, 일반 게임과 달리 폭탄병 공격이 통해요. <strong>포격은 처음부터 해요.</strong> 전투가 시작되자마자 상대 팀 포격 예고가 뜨고, 이후 25초마다 이어져요. 오버클럭이 나오면 <strong>극악무도한 패턴</strong>(여러 곳 동시 조준 · 연속 포격 · 성 집중 포격 · 캐릭터 추적 포격 · 융단 포격)이 번갈아 나와요. 빨간 조준 원과 남은 초가 미리 보이니, <strong>더 고드파더가 소환한 초록 부하(레벨 1 모습)를 손가락/마우스로 끌어 조준 원 안에 세우면 부하가 포격을 몸으로 막아 성·캐릭터 피해가 0</strong>이 돼요(부하만 피해를 입어요). 놓으면 그 자리에서 지키고, 다시 끌 수도 있어요. <strong>카드 선택을 해제하고 빈 곳을 누르면 우리 편 전원 모여서 피하기</strong> — 배치한 캐릭터 전부(화살탑·대포탑·냉기탑·번개탑·사령관·폭탄병·시간 조절기·더 고드파더·러그풀·오버클럭)와 소환된 부하 전원이 클릭한 지점 주변으로 잠시 모여 피한 뒤 원래 자리로 돌아와요. AI도 스스로 500골드 풀레벨 캐릭터를 배치하고 공격해 오며, 45초마다 전투 단계가 올라 양쪽 수입과 유닛 체력이 강해져요.</p>
+          <p class="sub">왼쪽 파란 진영이 내 땅, 오른쪽 보라 진영이 AI 땅이에요. 내 진영에 캐릭터를 배치해 AI 팀에서 오는 몬스터(빨간 링)를 막는 게임이에요. <strong>플레이어는 몬스터를 소환할 수 없어요.</strong> 대신 보스 오버클럭을 처치할 때마다 AI 성에 1,000 피해가 들어가고(10번 처치하면 승리), 러그풀이 해킹한 적이 AI 성까지 닿아도 그 공격력만큼 피해를 줘요. 양쪽 성 체력은 모두 10,000이에요. AI 몬스터가 자주 몰려와요. <strong>보스 오버클럭을 누적 3마리 처치하면 파란빛 러그풀과 붉은빛 오버클럭 캐릭터 카드가 해금</strong>돼 우리 편으로 배치할 수 있어요. 해금하면 플레이 모드 상점에서도 살 수 있고, 해금 전에는 두 상점 모두 잠긴 카드에 처치 수가 표시돼요(다시 시작해도 누적 처치 수는 유지돼요). 두 캐릭터 모두 로봇이 아니라 몸에서 빛이 나는 사람이에요. <strong>러그풀은 해킹 캐릭터</strong>예요: 전투 중 18초마다 화면에 있는 적 중 <strong>공격력이 가장 큰 적</strong>을 골라 파란 해킹 표시를 붙여 우리 편으로 만들어요. 해킹한 적은 방향을 바꿔 적들을 공격하고, AI 성까지 닿으면 자기 공격력만큼 AI 성에 피해를 줘요(우리 성은 공격하지 않아요). 단, <strong>보스 오버클럭은 방화벽이 강해 해킹할 수 없어요</strong> — 보스는 처치해야 해요. 해킹 쿨타임은 러그풀이 여러 개여도 함께 써서 계속 빼앗을 수는 없고, 평소에는 파란 전류 연쇄·느려짐 공격도 그대로 해요. <strong>PvP에서는 모든 캐릭터가 500골드 · 풀레벨</strong>로 바로 나와요. 내 캐릭터도 AI 캐릭터도 처음부터 최대 레벨 모습과 능력이라 업그레이드가 필요 없어요. 배치도 무제한이에요(비밀 코드면 골드도 무제한). 시작 골드 1,000으로 풀레벨 캐릭터 2개를 먼저 놓을 수 있어요. <strong>몬스터와 보스는 상대 팀(AI)에서만 나와요.</strong> 전투 시작 후 30초마다 AI 팀 보스 <strong>오버클럭</strong>이 내 성을 공격하러 오고, 10초 전에 예고가 떠요. 오버클럭은 날아오며 체력은 폭탄병 한 대 피해(34)의 30배인 1,020이고, 일반 게임과 달리 폭탄병 공격이 통해요. <strong>포격은 처음부터 해요.</strong> 전투가 시작되자마자 상대 팀 포격 예고가 뜨고, 이후 25초마다 이어져요. 오버클럭이 나오면 <strong>극악무도한 패턴</strong>(여러 곳 동시 조준 · 연속 포격 · 성 집중 포격 · 캐릭터 추적 포격 · 융단 포격)이 번갈아 나와요. 빨간 조준 원과 남은 초가 미리 보이니, <strong>더 고드파더가 소환한 초록 부하(레벨 1 모습)를 손가락/마우스로 끌어 조준 원 안에 세우면 부하가 포격을 몸으로 막아 성·캐릭터 피해가 0</strong>이 돼요(부하만 피해를 입어요). 놓으면 그 자리에서 지키고, 다시 끌 수도 있어요. <strong>카드 선택을 해제하고 빈 곳을 누르면 우리 편 전원 모여서 피하기</strong> — 배치한 캐릭터 전부(화살탑·대포탑·냉기탑·번개탑·사령관·폭탄병·시간 조절기·더 고드파더·러그풀·오버클럭)와 소환된 부하 전원이 클릭한 지점 주변으로 잠시 모여 피한 뒤 원래 자리로 돌아와요. AI도 스스로 500골드 풀레벨 캐릭터를 배치하고 공격해 오며, 45초마다 전투 단계가 올라 양쪽 수입과 유닛 체력이 강해져요.</p>
           <div class="controls" style="margin-top:0">
             <div class="seg" role="group" aria-label="AI 난이도" id="pvpDiffSeg">
               <button data-diff="easy" aria-pressed="false">쉬움</button>
@@ -536,14 +539,17 @@ var TOWER_TYPES = {
   minion:    {name:"부하", cost:130, dmg:16, range:2.5, rate:1.1, maxLevel:5, special:true, limit:5, color:"#6d8f2a",
               desc:"초록 얼굴의 깡패 부하. Lv3 양손 권총, Lv4 토미건 연사, Lv5 더 고드파더로 변신해 부하들을 소환해요. 배치 제한 5."},
   rugpull:   {name:"러그풀", cost:500, dmg:34, range:3.0, rate:1.0, chain:4, slow:0.35, slowDur:1.4, maxLevel:5, pvpReward:true, color:"#2e7fe8",
-              desc:"검은 몸에 파란 머리·갑옷, 파란 안테나를 단 노트북 로봇. 18초마다 화면에서 공격력이 가장 큰 적(보스 오버클럭 제외)을 해킹해 우리 편으로 만들어요. 평소에는 해킹 전류가 적 여러 명에게 튀며 느리게 해요. PvP에서 보스 오버클럭을 누적 3마리 처치하면 해금돼요."},
+              desc:"몸에서 파란빛이 나는 사람 해커예요(로봇이 아니에요). 파란 머리·파란 옷에 노트북을 들었어요. PvP에서는 18초마다 화면에서 공격력이 가장 큰 적(보스 오버클럭 제외)을 해킹해 우리 편으로 만들어요. 평소에는 파란 전류가 적 여러 명에게 튀며 느리게 해요. PvP에서 보스 오버클럭을 누적 3마리 처치하면 해금되고, 해금하면 플레이 모드 상점에서도 500골드에 살 수 있어요."},
   overclock: {name:"오버클럭", cost:500, dmg:38, range:2.9, rate:1.1, splash:1.1, maxLevel:5, pvpReward:true, color:"#e8321e",
-              desc:"노란 머리·빨간 바이저·빨간 옷에 노트를 든 빨간 캐릭터. 우리 편이 되어 붉은 코드 줄을 뻗어 큰 붉은 가시를 솟구치게 해 범위 피해를 줘요. PvP에서 보스 오버클럭을 누적 3마리 처치하면 해금돼요."}
+              desc:"몸에서 붉은빛이 나는 사람이에요(로봇이 아니에요). 노란 머리·빨간 바이저·빨간 옷에 노트를 들었어요. 붉은 코드 줄을 뻗어 큰 붉은 가시를 솟구치게 해 범위 피해를 줘요. PvP에서 보스 오버클럭을 누적 3마리 처치하면 해금되고, 해금하면 플레이 모드 상점에서도 500골드에 살 수 있어요."}
 };
 var TOWER_ORDER = ["arrow","cannon","frost","lightning","commander","bomber","timekeeper","minion"];
-/* 러그풀·오버클럭은 PvP 전용 보스 보상 캐릭터: PvP에서 보스 오버클럭을 누적 3마리
-   처치하면 해금됩니다. 누적 처치 수는 PvP를 다시 시작해도 유지됩니다. */
-var PVP_TOWER_ORDER = TOWER_ORDER.concat(["rugpull","overclock"]);
+/* 러그풀·오버클럭은 보스 보상 캐릭터: PvP에서 보스 오버클럭을 누적 3마리
+   처치하면 해금됩니다. 해금 전에는 플레이·PvP 상점에 잠긴 카드로 보이고,
+   해금하면 플레이 모드 상점에서도 살 수 있습니다.
+   누적 처치 수와 해금은 자동 저장돼서 다시 시작하거나 새로고침해도 유지됩니다. */
+var PLAY_TOWER_ORDER = TOWER_ORDER.concat(["rugpull","overclock"]);
+var PVP_TOWER_ORDER = PLAY_TOWER_ORDER;
 var PVP_REWARD_BOSS_KILLS = 3;
 var pvpBossKillsTotal = 0;
 var pvpRewardUnlocked = false;
@@ -701,6 +707,220 @@ function fmtTime(sec){
   sec = Math.max(0, Math.floor(sec));
   return Math.floor(sec/60) + ":" + ("0"+(sec%60)).slice(-2);
 }
+
+/* ================= 자동 저장 (localStorage) =================
+   해금 상태·보스 누적 처치·비밀 코드, 플레이 골드/생명/웨이브/배치 캐릭터,
+   PvP 골드/양쪽 성 체력/배치 캐릭터를 이 브라우저에 자동으로 저장합니다.
+   새로고침하거나 다시 들어와도 이어서 할 수 있어요.
+   저장소를 쓸 수 없는 환경(차단·용량 초과 등)에서는 조용히 넘어가고
+   게임은 그대로 동작합니다. 웨이브·전투 도중의 적 유닛은 저장하지 않아서,
+   불러오면 플레이는 그 웨이브 시작 전, PvP는 일시정지 상태로 이어집니다. */
+var SAVE_KEY = "tower-defense-simulator-save-v1";
+var saveAvailable = null;      /* null=아직 모름, true/false=저장 가능 여부 */
+var lastSaveSnapshot = "";     /* 마지막으로 저장한 내용 (바뀐 경우에만 다시 저장) */
+var restoredSave = false;      /* 저장된 게임을 불러왔는지 */
+var restoredMode = null;       /* 불러온 모드 (play/pvp/sim) */
+function saveStorage(){
+  try { return window.localStorage || null; } catch (err) { return null; }
+}
+function showSavedIndicator(){
+  var el = document.getElementById("saveIndicator");
+  if (!el) return;
+  if (saveAvailable === false){ el.classList.remove("show"); return; }
+  var now = new Date();
+  el.title = "자동 저장됨 · " + now.getHours() + ":" +
+    ("0"+now.getMinutes()).slice(-2) + ":" + ("0"+now.getSeconds()).slice(-2) +
+    " (이 브라우저에 저장돼 새로고침해도 이어져요)";
+  el.classList.add("show");
+}
+function serializeTower(t, withSide){
+  var o = {type:t.type, col:t.col, row:t.row, level:t.level,
+           invested:Math.max(0, Math.round(t.invested || 0))};
+  if (withSide){ o.side = t.side; o.hp = Math.round(t.hp); }
+  return o;
+}
+function buildSaveData(){
+  return {
+    v:1,
+    mode:currentMode,
+    unlocks:{
+      bossKills:pvpBossKillsTotal,
+      rewardUnlocked:pvpRewardUnlocked,
+      unlimitedGold:unlimitedGold,
+      specialsUnlocked:specialsUnlocked
+    },
+    play:{
+      gold:Math.round(playState.gold), lives:playState.lives, wave:playState.wave,
+      kills:playState.kills, cleared15:playState.cleared15, gameOver:playState.gameOver,
+      speed:playState.speed, autoStart:playState.autoStart, placingType:playState.placingType,
+      towers:playState.towers.map(function(t){ return serializeTower(t,false); })
+    },
+    pvp:{
+      gold:Math.round(pvpState.gold), aiGold:Math.round(pvpState.aiGold),
+      myHp:Math.round(pvpState.myHp), aiHp:Math.round(pvpState.aiHp),
+      time:Math.round(pvpState.time*10)/10, phase:pvpState.phase, winner:pvpState.winner,
+      difficulty:pvpState.difficulty, speed:pvpState.speed, placingType:pvpState.placingType,
+      bossTimer:Math.round(pvpState.bossTimer*10)/10, bossCount:pvpState.bossCount,
+      bossKills:pvpState.bossKills, kills:pvpState.kills, aiSent:pvpState.aiSent,
+      shellsBlocked:pvpState.shellsBlocked, shellCount:pvpState.shellCount,
+      shellCycleTimer:Math.round((pvpState.shellCycleTimer||0)*10)/10,
+      hackTimer:Math.round(pvpState.hackTimer*10)/10, hackCount:pvpState.hackCount,
+      towers:pvpState.towers.filter(function(t){ return t.hp > 0; })
+               .map(function(t){ return serializeTower(t,true); })
+    }
+  };
+}
+function saveGame(force){
+  if (saveAvailable === false) return;
+  var store = saveStorage();
+  if (!store){ saveAvailable = false; showSavedIndicator(); return; }
+  try {
+    var data = buildSaveData();
+    var snapshot = JSON.stringify(data);
+    if (!force && snapshot === lastSaveSnapshot) return;
+    data.savedAt = Date.now();
+    store.setItem(SAVE_KEY, JSON.stringify(data));
+    lastSaveSnapshot = snapshot;
+    saveAvailable = true;
+    showSavedIndicator();
+  } catch (err) {
+    /* 저장 불가 환경: 조용히 넘어가고 게임은 계속 동작 */
+    saveAvailable = false;
+    showSavedIndicator();
+  }
+}
+function saveNum(v, def, min, max){
+  v = parseFloat(v);
+  if (!isFinite(v)) return def;
+  return Math.min(max, Math.max(min, v));
+}
+function validPlacingType(v){
+  return (v === null || (typeof v === "string" && TOWER_TYPES[v])) ? v : "arrow";
+}
+function restorePlayTowers(list){
+  var towers = [], used = {}, counts = {};
+  if (!Array.isArray(list)) return towers;
+  list.forEach(function(o){
+    if (!o || !TOWER_TYPES[o.type]) return;
+    var col = Math.round(saveNum(o.col,-1,-1,COLS-1));
+    var row = Math.round(saveNum(o.row,-1,-1,ROWS-1));
+    if (col < 0 || row < 0) return;
+    if (PATH_CELLS[col+","+row] || BLOCKED[col+","+row] || used[col+","+row]) return;
+    var limit = TOWER_TYPES[o.type].limit;
+    counts[o.type] = (counts[o.type] || 0) + 1;
+    if (limit && counts[o.type] > limit) return;
+    used[col+","+row] = true;
+    towers.push({
+      id:nextId++, type:o.type, col:col, row:row,
+      x:(col+0.5)*CELL, y:(row+0.5)*CELL,
+      level:Math.round(saveNum(o.level,1,1,TOWER_TYPES[o.type].maxLevel)),
+      invested:Math.round(saveNum(o.invested,TOWER_TYPES[o.type].cost,0,999999)),
+      cooldown:0, angle:-Math.PI/2, flash:0, buffPctNow:0
+    });
+  });
+  return towers;
+}
+function restorePvpTowers(list){
+  var towers = [], used = {};
+  if (!Array.isArray(list)) return towers;
+  list.forEach(function(o){
+    if (!o || !TOWER_TYPES[o.type]) return;
+    if (o.side !== "me" && o.side !== "ai") return;
+    var col = Math.round(saveNum(o.col,-1,-1,COLS-1));
+    var row = Math.round(saveNum(o.row,-1,-1,ROWS-1));
+    if (row < 0 || row === PVP_LANE_ROW) return;
+    if (o.side === "me" && (col < 1 || col > 6)) return;
+    if (o.side === "ai" && (col < 7 || col > 12)) return;
+    if (used[col+","+row]) return;
+    used[col+","+row] = true;
+    var t = makePvpTower(o.side, o.type, col, row);
+    t.level = Math.round(saveNum(o.level,t.level,1,TOWER_TYPES[o.type].maxLevel));
+    t.invested = Math.round(saveNum(o.invested,PVP_TOWER_COST,0,999999));
+    t.hp = saveNum(o.hp,PVP_TOWER_HP,1,PVP_TOWER_HP);
+    towers.push(t);
+  });
+  return towers;
+}
+function loadSavedGame(){
+  var store = saveStorage();
+  if (!store){ saveAvailable = false; return; }
+  var raw = null;
+  try { raw = store.getItem(SAVE_KEY); } catch (err) { saveAvailable = false; return; }
+  if (!raw) return;
+  var data = null;
+  try { data = JSON.parse(raw); } catch (err) { return; }
+  if (!data || typeof data !== "object") return;
+  /* 해금 상태 */
+  var u = data.unlocks || {};
+  pvpBossKillsTotal = Math.round(saveNum(u.bossKills,0,0,999999));
+  pvpRewardUnlocked = !!u.rewardUnlocked || pvpBossKillsTotal >= PVP_REWARD_BOSS_KILLS;
+  unlimitedGold = !!u.unlimitedGold;
+  specialsUnlocked = !!u.specialsUnlocked;
+  if (unlimitedGold || specialsUnlocked){
+    ["codeBox","pvpCodeBox"].forEach(function(id){
+      var el = document.getElementById(id); if (el) el.style.display = "none";
+    });
+    ["codeDone","pvpCodeDone"].forEach(function(id){
+      var el = document.getElementById(id); if (el) el.style.display = "block";
+    });
+  }
+  /* 플레이 모드 */
+  var p = data.play || {};
+  playState.gold = Math.round(saveNum(p.gold,220,0,99999999));
+  playState.lives = Math.round(saveNum(p.lives,20,0,9999));
+  playState.wave = Math.round(saveNum(p.wave,1,1,9999));
+  playState.kills = Math.round(saveNum(p.kills,0,0,99999999));
+  playState.cleared15 = !!p.cleared15;
+  playState.gameOver = !!p.gameOver;
+  playState.speed = [1,2,3].indexOf(p.speed) >= 0 ? p.speed : 1;
+  playState.autoStart = !!p.autoStart;
+  playState.placingType = validPlacingType(p.placingType);
+  playState.towers = restorePlayTowers(p.towers);
+  /* AI PvP */
+  var v = data.pvp || {};
+  if (data.pvp){
+    pvpState.gold = saveNum(v.gold,PVP_START_GOLD,0,99999999);
+    pvpState.aiGold = saveNum(v.aiGold,170,0,99999999);
+    pvpState.myHp = saveNum(v.myHp,PVP_CASTLE_HP,0,PVP_CASTLE_HP);
+    pvpState.aiHp = saveNum(v.aiHp,PVP_CASTLE_HP,0,PVP_CASTLE_HP);
+    pvpState.time = saveNum(v.time,0,0,999999);
+    pvpState.phase = ["ready","fighting","over"].indexOf(v.phase) >= 0 ? v.phase : "ready";
+    pvpState.winner = (v.winner === "me" || v.winner === "ai") ? v.winner : null;
+    if (pvpState.phase === "fighting" && (pvpState.myHp <= 0 || pvpState.aiHp <= 0)){
+      pvpState.phase = "over";
+      pvpState.winner = pvpState.aiHp <= 0 ? "me" : "ai";
+    }
+    if (pvpState.phase === "over" && !pvpState.winner)
+      pvpState.winner = pvpState.aiHp <= pvpState.myHp ? "me" : "ai";
+    pvpState.difficulty = PVP_DIFF[v.difficulty] ? v.difficulty : "normal";
+    pvpState.speed = [1,2,3].indexOf(v.speed) >= 0 ? v.speed : 1;
+    pvpState.placingType = validPlacingType(v.placingType);
+    pvpState.bossTimer = saveNum(v.bossTimer,PVP_BOSS_INTERVAL,0,PVP_BOSS_INTERVAL);
+    pvpState.bossCount = Math.round(saveNum(v.bossCount,0,0,99999));
+    pvpState.bossKills = Math.round(saveNum(v.bossKills,0,0,99999));
+    pvpState.kills = Math.round(saveNum(v.kills,0,0,99999999));
+    pvpState.aiSent = Math.round(saveNum(v.aiSent,0,0,99999999));
+    pvpState.shellsBlocked = Math.round(saveNum(v.shellsBlocked,0,0,99999999));
+    pvpState.shellCount = Math.round(saveNum(v.shellCount,0,0,99999));
+    pvpState.shellCycleTimer = saveNum(v.shellCycleTimer,PVP_BOSS_SHELL_EVERY,3,PVP_BOSS_SHELL_EVERY);
+    pvpState.hackTimer = saveNum(v.hackTimer,PVP_HACK_FIRST_DELAY,0,PVP_HACK_COOLDOWN);
+    pvpState.hackCount = Math.round(saveNum(v.hackCount,0,0,99999999));
+    pvpState.towers = restorePvpTowers(v.towers);
+    /* 전투 도중이었다면 일시정지 상태로 불러와 준비할 시간을 줌 */
+    if (pvpState.phase === "fighting") pvpState.paused = true;
+  }
+  restoredMode = ["play","pvp","sim"].indexOf(data.mode) >= 0 ? data.mode : "play";
+  restoredSave = true;
+  saveAvailable = true;
+  lastSaveSnapshot = JSON.stringify(buildSaveData());
+}
+loadSavedGame();
+/* 페이지를 떠나거나 숨길 때도 마지막 상태까지 저장 */
+window.addEventListener("pagehide", function(){ saveGame(true); });
+window.addEventListener("beforeunload", function(){ saveGame(true); });
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "hidden") saveGame(true);
+});
 
 function towerStats(t){
   if (t.custom) return {
@@ -1037,6 +1257,17 @@ function addFloater(s,x,y,text,color,size){
 function fireTower(s, t, target, stats){
   var type = t.custom ? (simSpecialType || "sim") : t.type;
   t.flash = 0.1;
+  if (type === "overclock"){
+    /* 플레이 모드 오버클럭도 붉은 코드 줄 + 큰 붉은 가시 범위 공격 */
+    s.effects.push({kind:"codespike", x0:t.x+14, y0:t.y-16, x:target.x, y:target.y,
+                    r:stats.splash*CELL, seed:Math.random()*10, life:0.5, maxLife:0.5});
+    burst(s, target.x, target.y, "#ff5a3c", 16);
+    s.enemies.slice().forEach(function(e){
+      if (e.hp>0 && Math.hypot(e.x-target.x, e.y-target.y) <= stats.splash*CELL + e.r*0.5)
+        damageEnemy(s, e, stats.dmg, {sourceType:type, sourceLevel:t.level});
+    });
+    return;
+  }
   if (stats.chain > 0){
     var hit = {}, cur = target, dmg = stats.dmg;
     var points = [{x:t.x, y:t.y - 14}];
@@ -1054,7 +1285,8 @@ function fireTower(s, t, target, stats){
       }
       cur = best;
     }
-    s.effects.push({kind:"lightning", points:points, life:0.16, maxLife:0.16});
+    s.effects.push({kind:"lightning", points:points, life:0.16, maxLife:0.16,
+                    color:type==="rugpull" ? "#5eeaff" : "#c9a8ff"});
     return;
   }
   var projSpeed = (type==="cannon"||type==="bomber") ? 330 : type==="frost" ? 430 : 560;
@@ -1377,10 +1609,10 @@ function damagePvpUnit(s,unit,dmg,opts){
         if (justUnlocked){
           /* 보스 누적 3마리 처치 보상: 러그풀·오버클럭 해금 알림 */
           addFloater(s, W/2, 118, "러그풀 · 오버클럭 해금!", "#5eeaff", 32);
-          addFloater(s, W/2, 152, "상점에서 500골드 풀레벨로 배치할 수 있어요", "#ffd76b", 17);
+          addFloater(s, W/2, 152, "PvP·플레이 상점에서 배치할 수 있어요", "#ffd76b", 17);
           burst(s, W/2, 140, "#5eeaff", 42);
           burst(s, W/2, 140, "#ff8a7a", 42);
-          setStatus("보스 오버클럭 누적 3마리 처치! 파란 러그풀과 빨간 오버클럭 캐릭터가 해금됐어요. 아래 상점에서 500골드 · 풀레벨로 바로 배치할 수 있어요.");
+          setStatus("보스 오버클럭 누적 3마리 처치! 파란빛 러그풀과 붉은빛 오버클럭이 해금됐어요. PvP 상점에서는 500골드 · 풀레벨로, 플레이 모드 상점에서도 500골드에 살 수 있어요.");
           beep(660, 0.16, "triangle");
           setTimeout(function(){beep(880,0.16,"triangle");},140);
           setTimeout(function(){beep(1180,0.24,"triangle");},280);
@@ -1395,7 +1627,8 @@ function damagePvpUnit(s,unit,dmg,opts){
                      " 보스 보상까지 누적 "+pvpBossKillsTotal+"/"+PVP_REWARD_BOSS_KILLS+"마리 — 3마리 잡으면 러그풀·오버클럭이 열려요."));
         }
         beep(880, 0.18, "triangle");
-        refreshPvpShop(); /* 잠긴 카드의 처치 수(1/3 등)와 해금 상태 갱신 */
+        refreshPvpShop(); refreshShop(); /* 잠긴 카드의 처치 수(1/3 등)와 해금 상태 갱신 (플레이 상점 포함) */
+        saveGame(true); /* 보스 누적 처치·해금은 바로 자동 저장 */
       }
     } else {
       s.aiGold += unit.reward;
@@ -2167,6 +2400,7 @@ function resetPvp(){
   setStatus("새 PvP 전투예요. 시작 골드 1,000으로 500골드 풀레벨 캐릭터 2개를 왼쪽 내 진영에 배치하고 전투 시작을 누르세요."+
             (unlimitedGold ? " 골드는 무제한 ∞예요." : ""));
   refreshUI();
+  saveGame(true); /* 다시 시작한 상태로 자동 저장 (해금 상태는 유지) */
 }
 /* ================= 그리기 ================= */
 var canvas = document.getElementById("board");
@@ -4261,100 +4495,144 @@ function drawAlly(al,now){
   ctx.fillStyle="#5e2f26"; roundRect(ctx,-11.5,-26,23,2.4,1.2); ctx.fill();
   ctx.restore();
 }
-/* 러그풀: 검은 몸에 파란 머리·갑옷, 파란 안테나, 노트북을 든 로봇 (보스 보상) */
+/* 빛나는 사람 후광: 몸 뒤 큰 빛무리 + 떠다니는 빛 알갱이 */
+function drawGlowAura(now,cy,rx,ry,inner,mid,spark,seed){
+  var pulse=0.82+0.18*Math.sin(now*4.2+(seed||0));
+  ctx.save();
+  var g=ctx.createRadialGradient(0,cy,4,0,cy,Math.max(rx,ry));
+  g.addColorStop(0,inner); g.addColorStop(0.55,mid); g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.globalAlpha=pulse;
+  ctx.fillStyle=g;
+  ctx.beginPath(); ctx.ellipse(0,cy,rx,ry,0,0,Math.PI*2); ctx.fill();
+  ctx.globalAlpha=1;
+  for (var i=0;i<9;i++){
+    var a=now*(0.9+(i%3)*0.22)+i*(Math.PI*2/9)+(seed||0);
+    var px=Math.cos(a)*rx*0.8, py=cy+Math.sin(a)*ry*0.8-Math.sin(now*2.4+i*1.7)*3;
+    var pr=Math.max(0.8,1.6+((i*7)%3)*0.9+0.7*Math.sin(now*5+i*2.1));
+    ctx.save(); ctx.shadowColor=spark; ctx.shadowBlur=9;
+    ctx.fillStyle=spark; circle(ctx,px,py,pr); ctx.fill(); ctx.restore();
+    if (i%3===0) star(ctx,px,py,pr*2.6,spark);
+  }
+  ctx.restore();
+}
+/* 러그풀: 몸에서 파란빛이 나는 사람 해커 (로봇 아님)
+   파란 머리·파란 후드 옷·노트북, 몸 주변 파란 후광과 빛 알갱이 */
 function drawRugpull(now,flash,angle){
   var flip=Math.cos(angle||0)<-0.15?-1:1;
   var typeBob=Math.sin(now*11)*1.6; /* 노트북 두드리는 손 움직임 */
+  var bob=Math.sin(now*3.4)*1.1;
   platform(0,0,38);
-  ctx.save(); ctx.scale(flip,1);
-  /* 다리: 검은 몸 + 파란 신발 */
-  ctx.fillStyle="#141a24";
-  roundRect(ctx,-13,2,10,17,4); ctx.fill();
-  roundRect(ctx,3,2,10,17,4); ctx.fill();
-  ctx.fillStyle="#2e7fe8";
-  roundRect(ctx,-15,17,14,6,3); ctx.fill();
-  roundRect(ctx,1,17,14,6,3); ctx.fill();
-  /* 몸통: 검은 몸 + 파란 갑옷 */
-  ctx.fillStyle="#141a24"; roundRect(ctx,-16,-26,32,34,8); ctx.fill();
-  ctx.fillStyle="#2e7fe8";
-  ctx.beginPath();
-  ctx.moveTo(-13,-26); ctx.lineTo(13,-26); ctx.lineTo(9,-4); ctx.lineTo(-9,-4);
-  ctx.closePath(); ctx.fill();
-  ctx.fillStyle="#5ea8ff";
-  ctx.beginPath();
-  ctx.moveTo(-13,-26); ctx.lineTo(-4,-26); ctx.lineTo(-6,-4); ctx.lineTo(-9,-4);
-  ctx.closePath(); ctx.fill();
+  drawGlowAura(now,-18,54,60,"rgba(94,234,255,.55)","rgba(46,127,232,.26)","#5eeaff",0);
+  /* 발밑 파란 빛 고리 */
   ctx.save();
   ctx.shadowColor="#5eeaff"; ctx.shadowBlur=10+4*Math.sin(now*5);
-  ctx.fillStyle="#aef4ff"; circle(ctx,0,-16,4); ctx.fill();
+  ctx.strokeStyle="rgba(94,234,255,.9)"; ctx.lineWidth=2.6;
+  ctx.beginPath(); ctx.ellipse(0,20,27+Math.sin(now*5)*2,7,0,0,Math.PI*2); ctx.stroke();
   ctx.restore();
-  /* 파란 어깨 갑옷 */
+  ctx.save(); ctx.scale(flip,1); ctx.translate(0,bob*0.4);
+  /* 다리: 남색 바지 + 파란 운동화 (사람 옷차림) */
+  ctx.fillStyle="#22304a";
+  roundRect(ctx,-12,3,10,16,4); ctx.fill();
+  roundRect(ctx,2,3,10,16,4); ctx.fill();
+  ctx.fillStyle="#2e7fe8";
+  roundRect(ctx,-14,17,14,6,3); ctx.fill();
+  roundRect(ctx,0,17,14,6,3); ctx.fill();
+  ctx.fillStyle="#eaf6ff"; ctx.fillRect(-14,21.2,14,1.8); ctx.fillRect(0,21.2,14,1.8);
+  /* 후드 (어깨 뒤) */
   ctx.fillStyle="#1d5fc4";
-  roundRect(ctx,-21,-28,10,13,5); ctx.fill();
-  roundRect(ctx,11,-28,10,13,5); ctx.fill();
-  ctx.fillStyle="#5ea8ff";
-  roundRect(ctx,-21,-28,10,5,2.5); ctx.fill();
-  roundRect(ctx,11,-28,10,5,2.5); ctx.fill();
-  /* 팔: 검은 소매가 노트북을 받침 */
-  ctx.strokeStyle="#141a24"; ctx.lineWidth=8; ctx.lineCap="round";
-  ctx.beginPath(); ctx.moveTo(-16,-20); ctx.lineTo(-19,-2+typeBob*0.4); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(16,-20); ctx.lineTo(19,-2-typeBob*0.4); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0,-22,15,8,0,Math.PI,0); ctx.fill();
+  /* 몸통: 파란 후드 옷 + 지퍼 + 주머니 */
+  ctx.save(); ctx.shadowColor="rgba(94,234,255,.85)"; ctx.shadowBlur=13+4*Math.sin(now*4.2);
+  ctx.fillStyle="#2e7fe8"; roundRect(ctx,-15,-25,30,32,8); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle="#5ea8ff"; roundRect(ctx,-15,-25,11,32,6); ctx.fill();
+  ctx.fillStyle="#d8fbff"; ctx.fillRect(-1.2,-25,2.4,24); /* 지퍼 */
+  ctx.strokeStyle="rgba(216,251,255,.9)"; ctx.lineWidth=1.8; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(-4,-23); ctx.lineTo(-5,-16); ctx.moveTo(4,-23); ctx.lineTo(5,-16); ctx.stroke(); /* 후드 끈 */
+  ctx.fillStyle="#1d5fc4"; roundRect(ctx,-11,-4,22,9,3); ctx.fill(); /* 캥거루 주머니 */
+  /* 팔: 파란 소매가 노트북을 받침 */
+  ctx.strokeStyle="#2e7fe8"; ctx.lineWidth=9; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(-14,-19); ctx.lineTo(-18,-1+typeBob*0.4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(14,-19); ctx.lineTo(18,-1-typeBob*0.4); ctx.stroke();
+  ctx.strokeStyle="#5ea8ff"; ctx.lineWidth=3.4;
+  ctx.beginPath(); ctx.moveTo(-15,-16); ctx.lineTo(-18,-3+typeBob*0.4); ctx.stroke();
   /* 노트북: 검은 본체 + 파란 코드 화면 */
   ctx.save(); ctx.translate(0,4); ctx.rotate(-0.05);
   ctx.fillStyle="rgba(0,0,0,.35)"; roundRect(ctx,-18,-11,38,28,4); ctx.fill();
   ctx.fillStyle="#0d1219"; roundRect(ctx,-19,-14,38,28,4); ctx.fill();
+  ctx.save(); ctx.shadowColor="#5eeaff"; ctx.shadowBlur=10;
   ctx.fillStyle="#0b2a4a"; roundRect(ctx,-16,-11,32,22,2); ctx.fill();
+  ctx.restore();
   var codeW=[14,20,10,17];
   for (var ci=0;ci<4;ci++){
-    ctx.fillStyle=ci%2?"rgba(94,234,255,.85)":"rgba(120,200,255,.65)";
+    ctx.fillStyle=ci%2?"rgba(94,234,255,.9)":"rgba(120,200,255,.65)";
     ctx.fillRect(-13+(ci%2)*4,-8+ci*5,codeW[ci],2.4);
   }
-  if (Math.sin(now*6)>0){ ctx.fillStyle="#aef4ff"; ctx.fillRect(8,7,5,2.4); } /* 커서 깜빡임 */
+  if (Math.sin(now*6)>0){ ctx.fillStyle="#aef4ff"; ctx.fillRect(8,7,5,2.4); }
   ctx.fillStyle="#1d2735";
   ctx.beginPath();
   ctx.moveTo(-19,14); ctx.lineTo(19,14); ctx.lineTo(23,20); ctx.lineTo(-23,20);
   ctx.closePath(); ctx.fill();
   ctx.fillStyle="#2e7fe8"; ctx.fillRect(-23,18.6,46,1.8);
   ctx.restore();
-  /* 노트북 잡은 손 */
-  ctx.fillStyle="#232f42";
-  circle(ctx,-19,-1+typeBob*0.4,5); ctx.fill();
-  circle(ctx,19,-1-typeBob*0.4,5); ctx.fill();
-  /* 머리: 파란 머리·갑옷 헬멧 + 검은 얼굴판 + 빛나는 눈 */
-  ctx.fillStyle="#2e7fe8"; roundRect(ctx,-14,-52,28,28,9); ctx.fill();
-  ctx.fillStyle="#5ea8ff"; roundRect(ctx,-14,-52,12,28,6); ctx.fill();
-  ctx.fillStyle="#1d5fc4"; roundRect(ctx,8,-52,6,28,3); ctx.fill();
-  ctx.fillStyle="#0d1526"; roundRect(ctx,-11,-46,22,18,5); ctx.fill();
-  ctx.save();
-  ctx.shadowColor="#5eeaff"; ctx.shadowBlur=9;
+  /* 노트북 잡은 사람 손 */
+  ctx.fillStyle="#f2c79b";
+  circle(ctx,-18,-1+typeBob*0.4,5); ctx.fill();
+  circle(ctx,18,-1-typeBob*0.4,5); ctx.fill();
+  /* 목 + 귀 + 사람 얼굴 */
+  ctx.fillStyle="#e8b98a"; roundRect(ctx,-5,-30,10,8,3); ctx.fill();
+  ctx.fillStyle="#f2c79b";
+  circle(ctx,-13,-38,4); ctx.fill(); circle(ctx,13,-38,4); ctx.fill(); /* 귀 */
+  ctx.save(); ctx.shadowColor="rgba(94,234,255,.7)"; ctx.shadowBlur=12;
+  roundRect(ctx,-13,-52,26,27,9); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle="rgba(255,150,130,.45)";
+  ctx.beginPath(); ctx.ellipse(-8,-33,3.4,2,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(8,-33,3.4,2,0,0,Math.PI*2); ctx.fill(); /* 볼 */
+  /* 눈: 사람 눈 + 파란빛 눈동자 */
+  ctx.fillStyle="#ffffff";
+  ctx.beginPath(); ctx.ellipse(-5.5,-39,3.4,4,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(5.5,-39,3.4,4,0,0,Math.PI*2); ctx.fill();
+  ctx.save(); ctx.shadowColor="#5eeaff"; ctx.shadowBlur=7;
+  ctx.fillStyle="#1d9fe8";
+  circle(ctx,-5.5,-39,2.1); ctx.fill(); circle(ctx,5.5,-39,2.1); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle="#10233d";
+  circle(ctx,-5.5,-39,1); ctx.fill(); circle(ctx,5.5,-39,1); ctx.fill();
+  ctx.fillStyle="#ffffff";
+  circle(ctx,-6.2,-40,0.7); ctx.fill(); circle(ctx,4.8,-40,0.7); ctx.fill();
+  ctx.strokeStyle="#1d5fc4"; ctx.lineWidth=2; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(-9,-45); ctx.quadraticCurveTo(-5.5,-46.5,-2,-45); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(2,-45); ctx.quadraticCurveTo(5.5,-46.5,9,-45); ctx.stroke(); /* 눈썹 */
+  ctx.strokeStyle="#a8643c"; ctx.lineWidth=2.1;
+  ctx.beginPath(); ctx.arc(0,-33.5,4.4,0.15*Math.PI,0.85*Math.PI); ctx.stroke(); /* 미소 */
+  /* 파란 머리: 삐죽삐죽한 사람 머리카락 */
+  ctx.save(); ctx.shadowColor="rgba(94,234,255,.9)"; ctx.shadowBlur=13+4*Math.sin(now*4.2);
+  ctx.fillStyle="#2e7fe8";
+  ctx.beginPath();
+  ctx.moveTo(-14,-44);
+  ctx.lineTo(-16,-56); ctx.lineTo(-9,-51); ctx.lineTo(-7,-61); ctx.lineTo(-2,-53);
+  ctx.lineTo(2,-63); ctx.lineTo(6,-53); ctx.lineTo(11,-60); ctx.lineTo(12,-51);
+  ctx.lineTo(16,-55); ctx.lineTo(14,-44);
+  ctx.quadraticCurveTo(7,-49,0,-48);
+  ctx.quadraticCurveTo(-7,-49,-14,-44);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle="#5ea8ff";
+  ctx.beginPath();
+  ctx.moveTo(-12,-50); ctx.lineTo(-7,-58); ctx.lineTo(-3,-52); ctx.lineTo(1,-60);
+  ctx.lineTo(3,-52); ctx.quadraticCurveTo(-4,-55,-12,-50); ctx.closePath(); ctx.fill();
   ctx.fillStyle="#aef4ff";
-  roundRect(ctx,-8,-41,6,3.4,1.7); ctx.fill();
-  roundRect(ctx,2,-41,6,3.4,1.7); ctx.fill();
-  ctx.restore();
-  ctx.strokeStyle="#5eeaff"; ctx.lineWidth=1.8; ctx.lineCap="round";
-  ctx.beginPath(); ctx.moveTo(-3,-32); ctx.lineTo(4,-32); ctx.stroke();
-  /* 귀 캡 */
-  ctx.fillStyle="#141a24";
-  roundRect(ctx,-18,-44,5,12,2.5); ctx.fill();
-  roundRect(ctx,13,-44,5,12,2.5); ctx.fill();
-  ctx.fillStyle="#5eeaff";
-  circle(ctx,-15.5,-38,1.8); ctx.fill(); circle(ctx,15.5,-38,1.8); ctx.fill();
-  /* 파란 안테나 */
-  ctx.strokeStyle="#2e7fe8"; ctx.lineWidth=3; ctx.lineCap="round";
-  ctx.beginPath(); ctx.moveTo(8,-52); ctx.lineTo(17,-70); ctx.stroke();
-  ctx.lineWidth=2.2;
-  ctx.beginPath(); ctx.moveTo(-8,-52); ctx.lineTo(-13,-64); ctx.stroke();
-  ctx.save();
-  ctx.shadowColor="#5eeaff"; ctx.shadowBlur=13+5*Math.sin(now*7);
-  ctx.fillStyle="#5eeaff"; circle(ctx,17,-72,4.4); ctx.fill();
-  ctx.restore();
-  ctx.fillStyle="#e8feff"; circle(ctx,17,-72,1.9); ctx.fill();
-  ctx.fillStyle="#2e7fe8"; circle(ctx,-13,-66,2.8); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-5,-54,4.6,1.9,-0.4,0,Math.PI*2); ctx.fill(); /* 머리 빛 반사 */
+  /* 옆머리 */
+  ctx.fillStyle="#2e7fe8";
+  roundRect(ctx,-15,-48,4.5,13,2.2); ctx.fill();
+  roundRect(ctx,10.5,-48,4.5,13,2.2); ctx.fill();
   ctx.restore(); /* flip */
   if (flash) star(ctx,24,-34,6,"#aef4ff");
 }
-/* 우리 편 오버클럭: 보스와 같은 모습(노란 머리·빨간 바이저·빨간 옷·노트)을
-   이름표 없이 작게 그려 우리 편 캐릭터로 사용 (보스 보상) */
+/* 우리 편 오버클럭: 보스와 같은 붉은빛 나는 사람 모습(노란 머리·빨간 바이저·
+   빨간 옷·노트)을 이름표 없이 작게 그려 우리 편 캐릭터로 사용 (보스 보상) */
 function drawOverclockAlly(now,flash,angle){
   ctx.strokeStyle="rgba(94,234,255,.85)"; ctx.lineWidth=2.6;
   ctx.beginPath(); ctx.ellipse(0,21,27,7.5,0,0,Math.PI*2); ctx.stroke();
@@ -4363,8 +4641,8 @@ function drawOverclockAlly(now,flash,angle){
                      shield:0,maxShield:0,hp:1,maxHp:1,slowUntil:0,noPlate:true},now);
   ctx.restore();
 }
-/* 보스 오버클럭: 밝은 노란 포니테일·검은 헤드폰·빨간 바이저 선과 주황 코어·
-   빨간 재킷·파란 스프링 링 노트·빨간 불빛 안테나 기계 장치 (참고 사진 앞/뒤/옆면) */
+/* 보스 오버클럭: 몸에서 붉은빛이 나는 사람 (로봇 아님)
+   밝은 노란 포니테일·헤드폰·빨간 바이저·빨간 재킷·노트, 몸 주변 붉은 후광 */
 function drawOverclockBoss(e,now){
   var bob=Math.abs(Math.sin(now*6+e.wobble))*3;
   var step=Math.sin(now*7+e.wobble);
@@ -4389,15 +4667,28 @@ function drawOverclockBoss(e,now){
   ctx.strokeStyle="rgba(255,64,40,"+(0.55+0.3*Math.sin(now*5+e.wobble)).toFixed(3)+")";
   ctx.lineWidth=3;
   ctx.beginPath(); ctx.ellipse(0,38,48+Math.sin(now*5+e.wobble)*3,10.5,0,0,Math.PI*2); ctx.stroke();
+  /* 몸에서 나는 붉은빛 후광 */
+  drawGlowAura(now,hover-24,86,90,"rgba(255,90,60,.5)","rgba(232,50,30,.24)","#ff8a6b",e.wobble);
 
   ctx.save(); ctx.translate(0,hover-bob); ctx.scale(flip,1);
-  if (flying){ /* 금속 날개 */
-    ctx.fillStyle="#232833";
-    ctx.beginPath(); ctx.moveTo(8,-34); ctx.lineTo(56,-60); ctx.lineTo(48,-28); ctx.lineTo(16,-20); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-8,-34); ctx.lineTo(-56,-58); ctx.lineTo(-47,-27); ctx.lineTo(-16,-20); ctx.closePath(); ctx.fill();
-    ctx.fillStyle="#e8321e";
-    ctx.beginPath(); ctx.moveTo(56,-60); ctx.lineTo(48,-28); ctx.lineTo(42,-34); ctx.lineTo(48,-56); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-56,-58); ctx.lineTo(-47,-27); ctx.lineTo(-41,-33); ctx.lineTo(-48,-54); ctx.closePath(); ctx.fill();
+  if (flying){ /* 날아올 때 뒤로 흐르는 붉은 빛줄기 */
+    ctx.save();
+    ctx.shadowColor="#ff3524"; ctx.shadowBlur=14;
+    ctx.fillStyle="rgba(255,70,45,.55)";
+    ctx.beginPath();
+    ctx.moveTo(10,-36); ctx.quadraticCurveTo(52,-58+sway,66,-44+sway);
+    ctx.quadraticCurveTo(44,-30,16,-20); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-10,-36); ctx.quadraticCurveTo(-52,-56-sway,-66,-42-sway);
+    ctx.quadraticCurveTo(-44,-29,-16,-20); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="rgba(255,170,130,.7)";
+    ctx.beginPath();
+    ctx.moveTo(12,-33); ctx.quadraticCurveTo(44,-48+sway,58,-42+sway);
+    ctx.quadraticCurveTo(40,-31,17,-24); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-12,-33); ctx.quadraticCurveTo(-44,-46-sway,-58,-40-sway);
+    ctx.quadraticCurveTo(-40,-30,-17,-24); ctx.closePath(); ctx.fill();
+    ctx.restore();
   }
   /* 포니테일 (뒤쪽으로 휘날리는 밝은 노란/흰 머리) */
   ctx.save(); ctx.translate(-25,-62+sway); ctx.rotate(0.75);
@@ -4407,28 +4698,31 @@ function drawOverclockBoss(e,now){
   ctx.fillStyle="#fff6c9";
   ctx.beginPath(); ctx.ellipse(-4,-3.5,19,5.5,0,0,Math.PI*2); ctx.fill();
   ctx.restore();
-  /* 등 뒤 검은 기계 장치 + 안테나 */
-  ctx.fillStyle="#14171d"; roundRect(ctx,19,-36,27,46,5); ctx.fill();
-  ctx.fillStyle="#232833"; roundRect(ctx,23,-32,19,16,3); ctx.fill();
-  ctx.fillStyle="#ff3524"; circle(ctx,28,-24,2.6); ctx.fill(); circle(ctx,37,-24,2.6); ctx.fill();
-  ctx.fillStyle="#3a4356"; ctx.fillRect(23,-11,19,3); ctx.fillRect(23,-5,13,3);
-  ctx.strokeStyle="#14171d"; ctx.lineWidth=3; ctx.lineCap="round";
-  ctx.beginPath(); ctx.moveTo(38,-36); ctx.lineTo(44,-86); ctx.stroke();
-  ctx.lineWidth=2.4;
-  ctx.beginPath(); ctx.moveTo(28,-36); ctx.lineTo(30,-70); ctx.stroke();
-  var blink=0.6+0.4*Math.sin(now*7+e.wobble);
-  ctx.save();
-  ctx.shadowColor="#ff2a1a"; ctx.shadowBlur=16*blink;
-  ctx.fillStyle="#ff3524"; circle(ctx,44,-88,5); ctx.fill();
+  /* 등 뒤로 휘날리는 붉은 망토 (사람 옷차림) */
+  ctx.save(); ctx.shadowColor="rgba(255,53,36,.8)"; ctx.shadowBlur=11;
+  ctx.fillStyle="#a81d10";
+  ctx.beginPath();
+  ctx.moveTo(-12,-36);
+  ctx.quadraticCurveTo(-42,-28+sway,-48,6+sway);
+  ctx.quadraticCurveTo(-34,2,-30,14);
+  ctx.quadraticCurveTo(-20,4,-14,10);
+  ctx.closePath(); ctx.fill();
   ctx.restore();
-  ctx.fillStyle="#ffd9d4"; circle(ctx,44,-88,2.1); ctx.fill();
-  ctx.fillStyle="#ff7a5c"; circle(ctx,30,-72,2.6); ctx.fill();
-  if (flying){ /* 추진 불꽃 */
+  ctx.strokeStyle="rgba(255,138,107,.9)"; ctx.lineWidth=2.2; ctx.lineCap="round";
+  ctx.beginPath();
+  ctx.moveTo(-14,-34); ctx.quadraticCurveTo(-40,-26+sway,-46,4+sway); ctx.stroke();
+  if (flying){ /* 발 아래 붉은 빛 꼬리 */
     var fl=17+Math.sin(now*26+e.wobble)*6;
-    ctx.fillStyle="#ff7a1a";
-    ctx.beginPath(); ctx.moveTo(24,8); ctx.lineTo(32,8+fl); ctx.lineTo(41,8); ctx.closePath(); ctx.fill();
-    ctx.fillStyle="#ffd76b";
-    ctx.beginPath(); ctx.moveTo(27.5,8); ctx.lineTo(32,8+fl*0.62); ctx.lineTo(37,8); ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.shadowColor="#ff7a1a"; ctx.shadowBlur=16;
+    ctx.fillStyle="rgba(255,90,40,.55)";
+    ctx.beginPath();
+    ctx.moveTo(-13,26); ctx.quadraticCurveTo(0,34+fl,13,26);
+    ctx.quadraticCurveTo(0,32,-13,26); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="rgba(255,215,107,.75)";
+    ctx.beginPath();
+    ctx.moveTo(-7,27); ctx.quadraticCurveTo(0,31+fl*0.62,7,27);
+    ctx.quadraticCurveTo(0,30,-7,27); ctx.closePath(); ctx.fill();
+    ctx.restore();
   }
   /* 다리 (검은 바지 + 파란 포인트 + 빨간 밑창 신발) */
   var swing=step*6;
@@ -4459,7 +4753,7 @@ function drawOverclockBoss(e,now){
   ctx.save(); ctx.translate(20,-32); ctx.rotate(-0.22+step*0.09);
   ctx.fillStyle="#d92618"; roundRect(ctx,-6.5,0,13,30,6); ctx.fill();
   ctx.fillStyle="#8f1508"; roundRect(ctx,-6.5,23,13,7,3); ctx.fill();
-  ctx.fillStyle="#f7f8fa"; circle(ctx,0,35,7); ctx.fill();
+  ctx.fillStyle="#f2c79b"; circle(ctx,0,35,7); ctx.fill(); /* 사람 손 */
   ctx.restore();
   /* 왼팔: 노트를 받치는 빨간 소매 */
   ctx.save(); ctx.translate(-19,-30); ctx.rotate(0.85);
@@ -4481,11 +4775,18 @@ function drawOverclockBoss(e,now){
     circle(ctx,rx,-24,6); ctx.stroke();
     circle(ctx,rx,24,5); ctx.stroke();
   });
-  ctx.fillStyle="#f7f8fa"; circle(ctx,16,15,7); ctx.fill(); /* 노트를 잡은 손 */
+  ctx.fillStyle="#f2c79b"; circle(ctx,16,15,7); ctx.fill(); /* 노트를 잡은 사람 손 */
   ctx.restore();
-  /* 머리: 흰 얼굴 + 밝은 머리 */
-  ctx.fillStyle="#f7f8fa"; roundRect(ctx,-18,-74,36,37,7); ctx.fill();
-  ctx.fillStyle="#dfe6ee"; roundRect(ctx,9,-74,9,37,4); ctx.fill();
+  /* 머리: 사람 얼굴 + 밝은 머리 */
+  ctx.fillStyle="#e8b98a"; roundRect(ctx,-6,-42,12,9,3); ctx.fill(); /* 목 */
+  ctx.fillStyle="#f2c79b";
+  circle(ctx,-18,-56,4.6); ctx.fill(); circle(ctx,18,-56,4.6); ctx.fill(); /* 귀 */
+  ctx.save(); ctx.shadowColor="rgba(255,90,60,.75)"; ctx.shadowBlur=14;
+  roundRect(ctx,-18,-74,36,37,9); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle="rgba(255,130,105,.4)";
+  ctx.beginPath(); ctx.ellipse(-11,-47,4.2,2.4,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(11,-47,4.2,2.4,0,0,Math.PI*2); ctx.fill(); /* 볼 */
   ctx.fillStyle="#ffdf4d";
   ctx.beginPath();
   ctx.moveTo(-19,-64);
@@ -4507,23 +4808,19 @@ function drawOverclockBoss(e,now){
   roundRect(ctx,16.5,-71,9.5,17,4); ctx.fill();
   ctx.fillStyle="#ff3524";
   circle(ctx,-21.2,-62.5,2.2); ctx.fill(); circle(ctx,21.2,-62.5,2.2); ctx.fill();
-  /* 검은 선글라스 */
-  ctx.fillStyle="#0b0d12";
-  ctx.beginPath(); ctx.moveTo(-17,-63); ctx.lineTo(-1.5,-63); ctx.lineTo(-3.5,-50); ctx.lineTo(-13.5,-49); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(17,-63); ctx.lineTo(1.5,-63); ctx.lineTo(3.5,-50); ctx.lineTo(13.5,-49); ctx.closePath(); ctx.fill();
-  /* 가로로 길게 빛나는 빨간 바이저 선 + 가운데 주황 코어 */
+  /* 빨간 바이저: 사람 눈 위에 쓴 빛나는 바이저 */
+  ctx.fillStyle="rgba(20,10,14,.92)";
+  roundRect(ctx,-17,-65,34,13,6); ctx.fill(); /* 어두운 렌즈 */
   ctx.save();
-  ctx.shadowColor="#ff2a1a"; ctx.shadowBlur=15;
-  ctx.strokeStyle="#ff3524"; ctx.lineWidth=3.6; ctx.lineCap="round";
-  ctx.beginPath(); ctx.moveTo(-47,-61); ctx.lineTo(47,-61); ctx.stroke();
-  ctx.strokeStyle="#ffb3a3"; ctx.lineWidth=1.3;
-  ctx.beginPath(); ctx.moveTo(-47,-61); ctx.lineTo(47,-61); ctx.stroke();
-  ctx.fillStyle="#ff3524";
-  ctx.beginPath(); ctx.moveTo(-47,-61); ctx.lineTo(-38,-64.5); ctx.lineTo(-38,-57.5); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(47,-61); ctx.lineTo(38,-64.5); ctx.lineTo(38,-57.5); ctx.closePath(); ctx.fill();
-  ctx.fillStyle="#ff7a1a"; circle(ctx,0,-61,6.8); ctx.fill();
+  ctx.shadowColor="#ff2a1a"; ctx.shadowBlur=15+4*Math.sin(now*5+e.wobble);
+  ctx.strokeStyle="#ff3524"; ctx.lineWidth=3.8; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(-24,-58.5); ctx.lineTo(24,-58.5); ctx.stroke();
+  ctx.strokeStyle="#ffb3a3"; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.moveTo(-24,-58.5); ctx.lineTo(24,-58.5); ctx.stroke();
+  ctx.fillStyle="#ff7a1a"; circle(ctx,0,-58.5,5); ctx.fill(); /* 가운데 빛 */
   ctx.restore();
-  ctx.fillStyle="#ffd76b"; circle(ctx,0,-61,3.1); ctx.fill();
+  ctx.fillStyle="#ffd76b"; circle(ctx,0,-58.5,2.3); ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.5)"; ctx.fillRect(-14,-63.5,7,2); /* 렌즈 반사 */
   ctx.fillStyle="#ff3524";
   ctx.beginPath(); ctx.moveTo(0,-71); ctx.lineTo(3.4,-67); ctx.lineTo(0,-63.5); ctx.lineTo(-3.4,-67); ctx.closePath(); ctx.fill();
   /* 자신만만한 미소 */
@@ -5055,8 +5352,8 @@ var ICONS={
   bomber:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="10" cy="14" r="7"/><path d="M14 8c1-3 4-4 6-3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M20 2v3M17.5 3.5l2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   timekeeper:'<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="8" cy="4.6" rx="2" ry="4.2" transform="rotate(-12 8 4.6)"/><ellipse cx="16" cy="4.6" rx="2" ry="4.2" transform="rotate(12 16 4.6)"/><circle cx="12" cy="15" r="7"/><circle cx="15" cy="13" r="2.6" fill="#1c2733"/><circle cx="16" cy="17.5" r="1.1" fill="#e05252"/></svg>',
   minion:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 8C3 4 5 2 7 2c0 3 1 4 2 5M20 8c1-4-1-6-3-6 0 3-1 4-2 5"/><circle cx="12" cy="14" r="7"/><circle cx="9.4" cy="13" r="1.4" fill="#fff"/><circle cx="14.6" cy="13" r="1.4" fill="#fff"/></svg>',
-  rugpull:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="18" cy="3" r="2"/><path d="M16.5 4.5 L13 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4" y="8" width="15" height="10" rx="2"/><rect x="6.5" y="10.5" width="10" height="5" rx="1" fill="#aef4ff"/><path d="M2 20h19l-2 2H4z"/></svg>',
-  overclock:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1 L15.5 13 L21 6 L18 21 L6 21 L3 6 L8.5 13 Z"/></svg>',
+  rugpull:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="6.5" r="3.6"/><path d="M5 21c0-4 3-6.5 7-6.5S19 17 19 21z"/><rect x="8" y="15.5" width="8" height="5" rx="1" fill="#aef4ff"/><path d="M3 4l1.6 1.6M21 4l-1.6 1.6M12 .8v2.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>',
+  overclock:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="4"/><rect x="7" y="6" width="10" height="2.2" rx="1.1" fill="#ffe1da"/><path d="M4.5 21c.6-4.2 3.6-6.5 7.5-6.5s6.9 2.3 7.5 6.5z"/><path d="M2.5 3.5l1.6 1.6M21.5 3.5l-1.6 1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>',
   sim:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l7 18H5z"/></svg>'
 };
 function specialText(type,level){
@@ -5090,13 +5387,13 @@ function specialText(type,level){
 var shopEls={};
 function buildShop(){
   var shop=$("shop"); shop.innerHTML="";
-  TOWER_ORDER.forEach(function(type){
+  PLAY_TOWER_ORDER.forEach(function(type){
     var b=TOWER_TYPES[type];
     var btn=document.createElement("button");
     btn.type="button"; btn.className="tower-card"; btn.dataset.type=type;
     btn.innerHTML=
       '<span class="head"><span class="icon" style="background:'+b.color+'">'+ICONS[type]+'</span>'+
-      '<span><span class="name">'+b.name+'</span>'+(b.special?'<span class="lock-tag">특별</span>':'')+
+      '<span><span class="name">'+b.name+'</span>'+(b.pvpReward?'<span class="lock-tag">보스 보상</span>':b.special?'<span class="lock-tag">특별</span>':'')+
       '<br><span class="cost">'+fmt(b.cost)+' 골드</span></span></span>'+
       '<span class="desc">'+b.desc+'</span>'+
       '<span class="nums" style="display:block">공격 '+b.dmg+' · 사거리 '+fmt1(b.range)+'칸 · 초당 '+fmt1(b.rate)+'회 · 최대 Lv'+b.maxLevel+'</span>';
@@ -5107,15 +5404,20 @@ function buildShop(){
   refreshShop();
 }
 function refreshShop(){
-  TOWER_ORDER.forEach(function(type){
+  PLAY_TOWER_ORDER.forEach(function(type){
     var b=TOWER_TYPES[type], el=shopEls[type];
     if (!el) return;
-    var locked=b.special && !specialsUnlocked;
+    var locked=(b.special && !specialsUnlocked) || (b.pvpReward && !pvpRewardUnlocked);
     el.setAttribute("aria-pressed", playState.placingType===type && !locked ? "true":"false");
     el.classList.toggle("locked",locked);
     el.classList.toggle("cant",!locked && !canAfford(b.cost));
     var costEl=el.querySelector(".cost");
-    if (locked) costEl.textContent="비밀 코드로 열림";
+    if (b.pvpReward){
+      var tagEl=el.querySelector(".lock-tag");
+      if (tagEl) tagEl.textContent=locked?"보스 보상":"해금됨";
+    }
+    if (locked && b.pvpReward) costEl.innerHTML=fmt(b.cost)+" 골드<br>보스 처치 "+Math.min(pvpBossKillsTotal,PVP_REWARD_BOSS_KILLS)+"/"+PVP_REWARD_BOSS_KILLS+" · PvP에서 3마리 잡으면 해금";
+    else if (locked) costEl.textContent="비밀 코드로 열림";
     else if (b.limit){
       var placedN=playState.towers.filter(function(x){return x.type===type;}).length;
       costEl.textContent=fmt(b.cost)+" 골드 · 배치 "+placedN+"/"+b.limit;
@@ -5124,6 +5426,10 @@ function refreshShop(){
 }
 function choosePlacing(type){
   var b=TOWER_TYPES[type];
+  if (b.pvpReward && !pvpRewardUnlocked){
+    setStatus(pvpLockMessage(type)+" 해금하면 플레이 모드 상점에서도 살 수 있어요.",true);
+    return;
+  }
   if (b.special && !specialsUnlocked){
     setStatus(b.name+"은(는) 비밀 코드를 입력하면 열려요. 상점 위 코드 칸에 코드를 넣어 보세요.",true);
     $("codeInput").focus();
@@ -5704,7 +6010,7 @@ function drawChart(){
 }
 /* ---- 모드 전환 ---- */
 var HINTS={
-  play:"<b>플레이 방법</b> ① 상점에서 캐릭터 카드를 고르고 ② 사이보그 성 맵의 빈 칸을 눌러 배치한 뒤 ③ <b>웨이브 시작</b>을 누르세요. 몬스터가 많이 몰려와요. <b>웨이브가 진행 중일 때도</b> 배치한 캐릭터를 눌러 바로 업그레이드·판매할 수 있어요(키보드 U 업그레이드 · S 판매).",
+  play:"<b>플레이 방법</b> 파란빛 러그풀·붉은빛 오버클럭 카드는 PvP에서 보스 오버클럭을 누적 3마리 처치하면 해금돼 플레이 상점에서도 살 수 있어요(해금 전에는 잠긴 카드로 처치 수가 보여요). ① 상점에서 캐릭터 카드를 고르고 ② 사이보그 성 맵의 빈 칸을 눌러 배치한 뒤 ③ <b>웨이브 시작</b>을 누르세요. 몬스터가 많이 몰려와요. <b>웨이브가 진행 중일 때도</b> 배치한 캐릭터를 눌러 바로 업그레이드·판매할 수 있어요(키보드 U 업그레이드 · S 판매). <b>자동 저장</b>돼서 골드·웨이브·배치한 캐릭터와 해금 상태가 새로고침해도 이어져요(위쪽 ✓ 저장됨 표시).",
   sim:"<b>시뮬레이터 방법</b> 타워·적 수치를 슬라이더로 바꾸고 <b>자동 전투 실행</b>을 누르면, 타워가 길목에 자동 배치돼 싸우고 처치·누수·DPS 결과가 나와요.",
   pvp:"<b>AI PvP 방법</b> 모든 캐릭터가 <b>500골드 · 풀레벨</b>로 바로 나와요. 왼쪽 파란 <b>내 진영</b>에 배치하고 <b>전투 시작</b>을 누르세요. <b>포격은 처음부터</b> 시작 직후 예고가 뜨고 25초마다 이어져요. <b>부하(더 고드파더)</b>를 배치하면 소환된 <b>초록 부하를 손가락으로 끌어 빨간 조준 원 안에 세워</b> 포격을 몸으로 막을 수 있어요. 오버클럭은 상대 팀에서 30초마다 나와 극악 패턴으로 포격하고, 처치할 때마다 AI 성에 1,000 피해가 들어가요. <b>보스 오버클럭 누적 3마리 처치</b>하면 파란 <b>러그풀</b>과 빨간 <b>오버클럭</b> 카드가 해금돼요. 러그풀은 18초마다 화면에서 <b>공격력이 가장 큰 적</b>을 해킹해 우리 편으로 만들어요(보스 오버클럭은 방화벽으로 불가). <b>같은 카드를 다시 눌러 선택을 해제하고 빈 곳을 누르면 우리 편 전원 모여서 피하기</b> — 배치한 캐릭터 전부(화살탑·대포탑·냉기탑·번개탑·사령관·폭탄병·시간 조절기·더 고드파더·러그풀·오버클럭)와 소환된 부하 전원이 클릭한 곳으로 모였다가 몇 초 뒤 원래 자리로 돌아와요."
 };
@@ -5888,6 +6194,10 @@ function tapCell(col,row,px,py){
     return;
   }
   var b=TOWER_TYPES[s.placingType];
+  if (b.pvpReward&&!pvpRewardUnlocked){
+    setStatus(pvpLockMessage(s.placingType)+" 해금하면 플레이 모드 상점에서도 살 수 있어요.",true);
+    return;
+  }
   if (b.special&&!specialsUnlocked){
     setStatus(b.name+"은(는) 비밀 코드를 입력하면 열려요.",true);
     return;
@@ -5956,7 +6266,8 @@ function submitCode(which){
     $("pvpCodeDone").style.display="block";
     addFloater(state,W/2,80,"골드 무제한 ∞ · 특별 캐릭터 해금!","#8e6fd8",24);
     burst(state,W/2,110,"#ffd76b",36);
-    setStatus("비밀 코드 적용! 골드가 무제한(∞)이 됐고, 시간 조절기와 부하를 상점에서 살 수 있어요. AI PvP에서도 그대로 적용돼요.");
+    setStatus("비밀 코드 적용! 골드가 무제한(∞)이 됐고, 시간 조절기와 부하를 상점에서 살 수 있어요. AI PvP에서도 그대로 적용돼요. 자동으로 저장돼서 다시 들어와도 유지돼요.");
+    saveGame(true);
     beep(660,0.14,"triangle");
     setTimeout(function(){beep(880,0.14,"triangle");},130);
     setTimeout(function(){beep(1180,0.2,"triangle");},260);
@@ -6079,6 +6390,7 @@ $("restartBtn").addEventListener("click",function(){
   setStatus("새 게임이에요. 캐릭터를 배치하고 웨이브 1을 시작해 보세요."+
     (unlimitedGold?" 골드는 여전히 무제한 ∞예요.":""));
   refreshUI();
+  saveGame(true); /* 다시 시작한 상태로 자동 저장 (해금 상태는 유지) */
 });
 $("soundBtn").addEventListener("click",function(){
   soundOn=!soundOn;
@@ -6118,7 +6430,7 @@ document.addEventListener("keydown",function(ev){
   if (currentMode==="sim") return;
   var active=currentMode==="pvp"?pvpState:playState;
   if (ev.key>="0"&&ev.key<="9"){
-    var order=currentMode==="pvp"?PVP_TOWER_ORDER:TOWER_ORDER;
+    var order=currentMode==="pvp"?PVP_TOWER_ORDER:PLAY_TOWER_ORDER;
     var type=order[ev.key==="0"?9:parseInt(ev.key,10)-1];
     if (type) currentMode==="pvp"?choosePvpPlacing(type):choosePlacing(type);
   } else if (ev.key===" "){
@@ -6150,7 +6462,7 @@ document.addEventListener("keydown",function(ev){
   }
 });
 /* ---- 메인 루프 ---- */
-var lastTs=performance.now(), uiTimer=0;
+var lastTs=performance.now(), uiTimer=0, saveTimer=0;
 function loop(ts){
   var dt=Math.min(0.05,(ts-lastTs)/1000);
   lastTs=ts;
@@ -6178,6 +6490,12 @@ function loop(ts){
     refreshPvpShop();
     if (currentMode==="sim"&&simState.simActive) drawChart();
   }
+  /* 자동 저장: 2초마다 바뀐 내용이 있으면 저장 */
+  saveTimer+=dt;
+  if (saveTimer>2){
+    saveTimer=0;
+    saveGame(false);
+  }
   requestAnimationFrame(loop);
 }
 /* ---- 초기화 ---- */
@@ -6189,7 +6507,27 @@ buildSliders();
 buildDex();
 buildSimPreview();
 simState.speed=3;
-setMode("play");
+/* 불러온 배속·자동 시작 설정을 버튼에도 반영 */
+document.querySelectorAll(".speeds button").forEach(function(b){
+  b.setAttribute("aria-pressed",parseFloat(b.dataset.speed)===playState.speed?"true":"false");
+});
+$("autoBtn").textContent=playState.autoStart?"자동 시작 켬":"자동 시작 끔";
+$("autoBtn").setAttribute("aria-pressed",playState.autoStart?"true":"false");
+setMode(restoredMode||"play");
+if (restoredSave){
+  showSavedIndicator();
+  if (currentMode==="pvp"&&pvpState.phase==="fighting")
+    setStatus("저장된 PvP 전투를 불러왔어요. 일시정지 상태예요 — 준비되면 계속하기를 누르세요. 해금·골드·배치한 캐릭터가 그대로예요.");
+  else if (currentMode==="pvp")
+    setStatus("저장된 게임을 불러왔어요. PvP 골드와 배치한 캐릭터, 해금 상태가 그대로예요.");
+  else if (currentMode==="play"&&playState.towers.length)
+    setStatus("저장된 게임을 불러왔어요. 웨이브 "+playState.wave+" · 골드 "+(unlimitedGold?"∞":fmt(playState.gold))+
+      " · 배치한 캐릭터 "+playState.towers.length+"개가 그대로예요. 자동으로 저장되니 새로고침해도 이어져요.");
+  else
+    setStatus("저장된 해금 상태를 불러왔어요. 진행 상황은 자동으로 저장돼요.");
+} else {
+  saveGame(false); /* 첫 저장: '저장됨' 표시를 바로 보여 줌 (저장 불가면 조용히 넘어감) */
+}
 drawChart();
 requestAnimationFrame(loop);
 </script>
