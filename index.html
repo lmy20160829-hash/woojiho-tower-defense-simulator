@@ -615,9 +615,9 @@ var TOWER_TYPES = {
   minion:    {name:"부하", cost:130, dmg:16, range:2.5, rate:1.1, maxLevel:5, special:true, limit:5, color:"#6d8f2a",
               desc:"초록 얼굴의 깡패 부하. Lv3 양손 권총, Lv4 토미건 연사, Lv5 더 고드파더로 변신해 부하들을 소환해요. 배치 제한 5."},
   rugpull:   {name:"러그풀", cost:500, dmg:34, range:3.0, rate:1.0, chain:4, slow:0.35, slowDur:1.4, maxLevel:5, pvpReward:true, color:"#2e7fe8",
-              desc:"몸에서 파란빛이 나는 사람 몸에 머리 자리에 TV 모니터가 달렸어요. 화면에 눈·입 표정이 빛나게 표시돼요. 파란 옷에 노트북을 들었어요. PvP에서는 18초마다 화면에서 공격력이 가장 큰 적(보스 오버클럭 제외)을 해킹해 우리 편으로 만들어요. 평소에는 파란 전류가 적 여러 명에게 튀며 느리게 해요. PvP에서 보스 오버클럭을 누적 3마리 처치하면 해금되고, 해금하면 플레이 모드 상점에서도 500골드에 살 수 있어요."},
+              desc:"몸에서 파란빛이 나는 사람 몸에 머리 자리에 TV 모니터가 달렸어요. 화면에 눈·입 표정이 빛나게 표시되고, TV 화면이 지지직거리며 노이즈 줄이 끼고 깜빡여요. 공격할 때는 더 심하게 지지직거려요. 파란 옷에 노트북을 들었어요. PvP에서는 18초마다 화면에서 공격력이 가장 큰 적(보스 오버클럭 제외)을 해킹해 우리 편으로 만들어요. 평소에는 파란 전류가 적 여러 명에게 튀며 느리게 해요. PvP에서 보스 오버클럭을 누적 3마리 처치하면 해금되고, 해금하면 플레이 모드 상점에서도 500골드에 살 수 있어요."},
   overclock: {name:"오버클럭", cost:500, dmg:38, range:2.9, rate:1.1, splash:1.1, maxLevel:5, pvpReward:true, color:"#e8321e",
-              desc:"몸에서 붉은빛이 나는 사람이에요(로봇이 아니에요). 노란 머리·빨간 바이저·빨간 옷에 노트를 들었어요. 붉은 코드 줄을 뻗어 큰 붉은 가시를 솟구치게 해 범위 피해를 줘요. PvP에서 보스 오버클럭을 누적 3마리 처치하면 해금되고, 해금하면 플레이 모드 상점에서도 500골드에 살 수 있어요."}
+              desc:"몸에서 붉은빛이 나는 사람이에요(로봇이 아니에요). 노란 머리·빨간 바이저·빨간 옷에 노트를 들었어요. 붉은 코드 줄을 뻗어 큰 붉은 가시를 솟구치게 해 범위 피해를 줘요. 가시에 적을 맞힐 때마다 공격력이 +2%씩 쌓여서 다음 가시가 더 세지고, 최대 +100%(공격력 2배)까지 올라가요. 쌓인 공격력은 오버클럭 머리 위에 빨갛게 표시돼요. PvP에서 보스 오버클럭을 누적 3마리 처치하면 해금되고, 해금하면 플레이 모드 상점에서도 500골드에 살 수 있어요."}
 };
 var TOWER_ORDER = ["arrow","cannon","frost","lightning","commander","bomber","timekeeper","minion"];
 /* 러그풀·오버클럭은 보스 보상 캐릭터: PvP에서 보스 오버클럭을 누적 3마리
@@ -629,6 +629,12 @@ var PVP_TOWER_ORDER = PLAY_TOWER_ORDER;
 var PVP_REWARD_BOSS_KILLS = 3;
 var pvpBossKillsTotal = 0;
 var pvpRewardUnlocked = false;
+/* 우리 편 오버클럭 가시 누적: 가시에 맞은 적 한 마리마다 공격력 +2%씩 쌓여
+   다음 가시가 더 세집니다. 최대 +100%(기본 공격력의 2배)까지만 쌓여서
+   끝없이 세지지는 않아요. 쌓인 수치는 오버클럭 머리 위에 작게 표시되고,
+   자동 저장에도 함께 저장돼 새로고침해도 유지됩니다. */
+var OVERCLOCK_SPIKE_PER_HIT = 0.02;
+var OVERCLOCK_SPIKE_MAX = 1;
 function maxLevelOf(t){ return t.custom ? 1 : TOWER_TYPES[t.type].maxLevel; }
 var LEVEL_NAMES={
   arrow:{2:"돌 망루", 3:"쌍궁 사수", 4:"황금 큰 활"},
@@ -751,7 +757,7 @@ function makePvpTower(side,type,col,row){
     x:(col+0.5)*CELL, y:(row+0.5)*CELL,
     level:TOWER_TYPES[type].maxLevel, invested:PVP_TOWER_COST, cooldown:0,
     hp:PVP_TOWER_HP, maxHp:PVP_TOWER_HP,
-    angle:side==="me"?0:Math.PI, flash:0, buffPctNow:0, rateBuffNow:0
+    angle:side==="me"?0:Math.PI, flash:0, buffPctNow:0, rateBuffNow:0, spikeBonusPct:0
   };
 }
 function createPvpState(){
@@ -812,6 +818,8 @@ function showSavedIndicator(){
 function serializeTower(t, withSide){
   var o = {type:t.type, col:t.col, row:t.row, level:t.level,
            invested:Math.max(0, Math.round(t.invested || 0))};
+  if (t.type === "overclock")
+    o.spike = Math.round(spikeBonusPct(t) * 1000) / 1000; /* 가시 누적 공격력도 저장 */
   if (withSide){ o.side = t.side; o.hp = Math.round(t.hp); }
   return o;
 }
@@ -891,7 +899,8 @@ function restorePlayTowers(list){
       x:(col+0.5)*CELL, y:(row+0.5)*CELL,
       level:Math.round(saveNum(o.level,1,1,TOWER_TYPES[o.type].maxLevel)),
       invested:Math.round(saveNum(o.invested,TOWER_TYPES[o.type].cost,0,999999)),
-      cooldown:0, angle:-Math.PI/2, flash:0, buffPctNow:0
+      cooldown:0, angle:-Math.PI/2, flash:0, buffPctNow:0,
+      spikeBonusPct:saveNum(o.spike,0,0,OVERCLOCK_SPIKE_MAX)
     });
   });
   return towers;
@@ -913,6 +922,7 @@ function restorePvpTowers(list){
     t.level = Math.round(saveNum(o.level,t.level,1,TOWER_TYPES[o.type].maxLevel));
     t.invested = Math.round(saveNum(o.invested,PVP_TOWER_COST,0,999999));
     t.hp = saveNum(o.hp,PVP_TOWER_HP,1,PVP_TOWER_HP);
+    t.spikeBonusPct = saveNum(o.spike,0,0,OVERCLOCK_SPIKE_MAX);
     towers.push(t);
   });
   return towers;
@@ -1061,6 +1071,33 @@ function towerStats(t){
   }
   return st;
 }
+/* 오버클럭 가시 누적 공격력: 맞힌 적 수만큼 쌓인 비율(0~1)과 실제 추가 피해 */
+function spikeBonusPct(t){
+  return Math.min(OVERCLOCK_SPIKE_MAX, Math.max(0, t.spikeBonusPct || 0));
+}
+function spikeBonusDmg(t){
+  return towerStats(t).dmg * spikeBonusPct(t);
+}
+function addSpikeStack(s, t, hitCount){
+  if (!hitCount || hitCount <= 0) return;
+  var before = spikeBonusPct(t);
+  if (before >= OVERCLOCK_SPIKE_MAX) return;
+  var after = Math.min(OVERCLOCK_SPIKE_MAX, before + OVERCLOCK_SPIKE_PER_HIT * hitCount);
+  t.spikeBonusPct = after;
+  /* 25% 단계를 넘을 때만 알려 줘서 화면이 시끄럽지 않게 */
+  var marks = [0.25, 0.5, 0.75, 1];
+  for (var i=0;i<marks.length;i++){
+    if (before < marks[i] && after >= marks[i]){
+      if (marks[i] >= 1){
+        addFloater(s, t.x, t.y-72, "가시 최대! 공격력 2배!", "#ffd76b", 17);
+        burst(s, t.x, t.y-24, "#ff5a3c", 22);
+        beep(990, 0.16, "triangle");
+      } else {
+        addFloater(s, t.x, t.y-72, "가시 공격력 +" + Math.round(marks[i]*100) + "%!", "#ff9d8a", 15);
+      }
+    }
+  }
+}
 /* 시간 조절기 오라: 아군 공격속도 증가 (가장 강한 것 하나만) */
 function rateBuffFor(s, t){
   var best = 0;
@@ -1186,7 +1223,7 @@ function buildSimPreview(){
               splash:specStats.splash||0, slow:specStats.slow||0, slowDur:specStats.slowDur||0,
               chain:specStats.chain||0, buffPct:specStats.buffPct||0, buffRange:specStats.buffRange||0},
       col:spot[0], row:spot[1], x:(spot[0]+0.5)*CELL, y:(spot[1]+0.5)*CELL,
-      level:1, invested:simSettings.cost, cooldown:Math.random()*0.3, angle:-Math.PI/2, flash:0
+      level:1, invested:simSettings.cost, cooldown:Math.random()*0.3, angle:-Math.PI/2, flash:0, spikeBonusPct:0
     });
   }
   if (currentMode === "sim") state = simState;
@@ -1338,10 +1375,16 @@ function fireTower(s, t, target, stats){
     s.effects.push({kind:"codespike", x0:t.x+14, y0:t.y-16, x:target.x, y:target.y,
                     r:stats.splash*CELL, seed:Math.random()*10, life:0.5, maxLife:0.5});
     burst(s, target.x, target.y, "#ff5a3c", 16);
+    /* 이번 가시는 지금까지 쌓인 공격력으로 때리고, 맞힌 적 수만큼 다음 가시가 세짐 */
+    var spikeDmg = stats.dmg + spikeBonusDmg(t);
+    var hitCount = 0;
     s.enemies.slice().forEach(function(e){
-      if (e.hp>0 && Math.hypot(e.x-target.x, e.y-target.y) <= stats.splash*CELL + e.r*0.5)
-        damageEnemy(s, e, stats.dmg, {sourceType:type, sourceLevel:t.level});
+      if (e.hp>0 && Math.hypot(e.x-target.x, e.y-target.y) <= stats.splash*CELL + e.r*0.5){
+        hitCount += 1;
+        damageEnemy(s, e, spikeDmg, {sourceType:type, sourceLevel:t.level});
+      }
     });
+    addSpikeStack(s, t, hitCount);
     return;
   }
   if (stats.chain > 0){
@@ -1736,11 +1779,18 @@ function firePvpTower(s,t,target,stats){
     s.effects.push({kind:"codespike", x0:t.x+14, y0:t.y-16, x:target.x, y:target.y,
                     r:stats.splash*CELL, seed:Math.random()*10, life:0.5, maxLife:0.5});
     burst(s, target.x, target.y, "#ff5a3c", 16);
+    /* 이번 가시는 지금까지 쌓인 공격력으로 때리고, 맞힌 적 수만큼 다음 가시가 세짐.
+       누적은 우리 편 오버클럭만: AI 편은 기본 공격력 그대로 */
+    var spikeDmg = stats.dmg + (t.side==="me" ? spikeBonusDmg(t) : 0);
+    var hitCount = 0;
     s.units.slice().forEach(function(u){
       if (u.side===foe && u.hp>0 &&
-          Math.hypot(u.x-target.x, u.y-target.y) <= stats.splash*CELL + u.r*0.5)
-        damagePvpUnit(s, u, stats.dmg, null);
+          Math.hypot(u.x-target.x, u.y-target.y) <= stats.splash*CELL + u.r*0.5){
+        hitCount += 1;
+        damagePvpUnit(s, u, spikeDmg, null);
+      }
     });
+    if (t.side==="me") addSpikeStack(s, t, hitCount);
     return;
   }
   if (stats.chain > 0){
@@ -3349,6 +3399,25 @@ function drawTower(t,now){
     ctx.strokeText(rlabel,t.x,t.y-54+bob); ctx.fillText(rlabel,t.x,t.y-54+bob);
   }
   drawCharacter(type,t.x,t.y+bob*0.4,t.level,t.angle,now,t.flash>0);
+  /* 오버클럭: 가시에 맞힐 때마다 쌓인 공격력을 머리 위에 작게 표시 */
+  if (type==="overclock" && t.side!=="ai"){
+    var spPct = spikeBonusPct(t);
+    var spLabel = "가시 +" + fmt(spikeBonusDmg(t)) +
+                  (spPct > 0 ? " (+" + Math.round(spPct*100) + "%)" : "");
+    ctx.font="800 11px Pretendard, sans-serif";
+    var spW = ctx.measureText(spLabel).width + 14;
+    var spX = Math.max(spW/2 + 2, Math.min(W - spW/2 - 2, t.x));
+    var spY = t.y - 46 + bob - (t.buffPctNow>0 ? 18 : 0) - (t.rateBuffNow>0 ? 18 : 0);
+    spY = Math.max(12, spY);
+    ctx.fillStyle = spPct >= OVERCLOCK_SPIKE_MAX ? "#d92626" : "rgba(140,24,16,.92)";
+    roundRect(ctx, spX-spW/2, spY-9, spW, 17, 8); ctx.fill();
+    if (spPct >= OVERCLOCK_SPIKE_MAX){
+      ctx.strokeStyle="#ffd76b"; ctx.lineWidth=1.8;
+      roundRect(ctx, spX-spW/2, spY-9, spW, 17, 8); ctx.stroke();
+    }
+    ctx.fillStyle="#ffe1da"; ctx.textAlign="center";
+    ctx.fillText(spLabel, spX, spY+3.5);
+  }
   /* 레벨 배지 */
   if (!t.custom){
     var label=(t.type==="minion"&&t.level>=5)?"악당 보스":"Lv"+t.level;
@@ -4593,6 +4662,8 @@ function drawGlowAura(now,cy,rx,ry,inner,mid,spark,seed){
 }
 /* 러그풀: 파란빛 나는 사람 몸 + 머리 자리에 TV 모니터
    화면에 빛나는 눈·입 표정, 파란 후드 옷·노트북, 몸 주변 파란 후광과 빛 알갱이 */
+var prefersReducedMotion = !!(window.matchMedia &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 function drawRugpull(now,flash,angle){
   var flip=Math.cos(angle||0)<-0.15?-1:1;
   var typeBob=Math.sin(now*11)*1.6; /* 노트북 두드리는 손 움직임 */
@@ -4675,6 +4746,17 @@ function drawRugpull(now,flash,angle){
   ctx.strokeStyle="#2e7fe8"; ctx.lineWidth=2.2;
   roundRect(ctx,-18,-59,36,31,6); ctx.stroke();
   ctx.fillStyle="#1d2c44"; roundRect(ctx,-18,-59,36,7,6); ctx.fill(); /* 윗면 빛 */
+  /* TV 지지직: 평소에도 노이즈가 끼고 가끔 지지직 버스트, 공격(flash) 때는 훨씬 심함 */
+  var glitchBurst = !flash && (now % 2.9) < 0.22;
+  var glitch = flash ? 1 : glitchBurst ? 0.55 : 0.22;
+  if (prefersReducedMotion) glitch *= 0.3;
+  var gFrame = Math.floor(now * (flash ? 38 : 14));
+  function gRand(i){
+    var v = Math.sin(gFrame*127.1 + i*311.7) * 43758.5453;
+    return v - Math.floor(v);
+  }
+  var gJx = (gRand(90)-0.5) * 3.4 * glitch;  /* 표정이 옆으로 튀는 정도 */
+  var gJy = (gRand(91)-0.5) * 1.8 * glitch;
   /* 화면: 어두운 남색 + 주사선 */
   var scr=ctx.createLinearGradient(0,-55,0,-32);
   scr.addColorStop(0,"#0a2e52"); scr.addColorStop(0.55,"#06182e"); scr.addColorStop(1,"#0a2440");
@@ -4684,12 +4766,38 @@ function drawRugpull(now,flash,angle){
   for (var sl=0;sl<6;sl++) ctx.fillRect(-14.5,-54+sl*4,29,1.1); /* 주사선 */
   ctx.fillStyle="rgba(190,240,255,.16)"; /* 유리 반사 */
   ctx.beginPath(); ctx.moveTo(-14.5,-55.5); ctx.lineTo(-4,-55.5); ctx.lineTo(-11,-32.5); ctx.lineTo(-14.5,-32.5); ctx.closePath(); ctx.fill();
+  /* 지지직 노이즈 점들 (공격할 때 훨씬 많아짐) */
+  var noiseN = Math.round(10 + 40*glitch);
+  for (var ni=0;ni<noiseN;ni++){
+    var nx=-14.5+gRand(ni)*29, ny=-55.5+gRand(ni+60)*23;
+    var nw=0.8+gRand(ni+120)*(flash?5:2.6);
+    ctx.fillStyle = ni%5===0 ? "rgba(255,120,220,"+(0.35+0.45*glitch)+")" :
+                    ni%3===0 ? "rgba(255,255,255,"+(0.4+0.5*glitch)+")" :
+                               "rgba(94,234,255,"+(0.3+0.45*glitch)+")";
+    ctx.fillRect(nx,ny,nw,1.1);
+  }
+  /* 가로로 찢어지는 지지직 줄 */
+  var tearN = flash ? 5 : glitchBurst ? 3 : 1;
+  for (var ti2=0;ti2<tearN;ti2++){
+    var ty=-55+gRand(ti2+200)*22;
+    ctx.fillStyle="rgba(174,244,255,"+(0.3+0.45*glitch)+")";
+    ctx.fillRect(-14.5+(gRand(ti2+220)-0.5)*6*glitch, ty, 29, flash?2:1.3);
+  }
+  /* 화면을 굴러가는 밝은 띠 + 깜빡임 */
+  var bandY=-57+((now*(flash?52:20))%27);
+  ctx.fillStyle="rgba(220,250,255,"+(flash?0.22:0.1)+")";
+  ctx.fillRect(-14.5,bandY,29,flash?4.5:2.6);
+  if (gRand(300) > (flash?0.45:0.84)){
+    ctx.fillStyle="rgba(174,244,255,"+(flash?0.2:0.09)+")";
+    ctx.fillRect(-14.5,-55.5,29,23);
+  }
   ctx.restore();
   ctx.strokeStyle="rgba(94,234,255,.75)"; ctx.lineWidth=1.6;
   roundRect(ctx,-14.5,-55.5,29,23,4); ctx.stroke();
   /* 화면 표정: 빛나는 눈·입 (공격할 때는 신난 표정, 가끔 깜빡임) */
   var blink=(now%3.4)<0.13 && !flash;
-  ctx.save(); ctx.shadowColor="#5eeaff"; ctx.shadowBlur=9;
+  ctx.save(); ctx.translate(gJx,gJy); /* 지지직거릴 때 표정이 옆으로 튐 */
+  ctx.shadowColor="#5eeaff"; ctx.shadowBlur=9;
   ctx.strokeStyle="#aef4ff"; ctx.fillStyle="#aef4ff"; ctx.lineCap="round";
   if (flash){
     /* 공격 순간: > < 눈 + 크게 웃는 입 */
@@ -4713,6 +4821,19 @@ function drawRugpull(now,flash,angle){
   /* 볼 표시: 작은 빛 점 두 개 */
   ctx.fillStyle="rgba(94,234,255,.8)";
   circle(ctx,-11.5,-39.5,1.4); ctx.fill(); circle(ctx,11.5,-39.5,1.4); ctx.fill();
+  ctx.restore();
+  /* 표정 위에도 지지직 줄·점이 겹쳐 화면이 깨져 보임 */
+  ctx.save(); roundRect(ctx,-14.5,-55.5,29,23,4); ctx.clip();
+  var overN = Math.round(4 + 16*glitch);
+  for (var oi2=0;oi2<overN;oi2++){
+    ctx.fillStyle="rgba(255,255,255,"+(0.35+0.5*glitch)+")";
+    ctx.fillRect(-14.5+gRand(oi2+400)*29, -55.5+gRand(oi2+460)*23,
+                 0.8+gRand(oi2+520)*3.4, 1);
+  }
+  if (flash || glitchBurst){
+    ctx.fillStyle="rgba(94,234,255,.55)";
+    ctx.fillRect(-14.5+gJx*2, -55+gRand(600)*22, 29, 1.6);
+  }
   ctx.restore();
   /* 모니터 아래턱: 전원 불 + 버튼 */
   ctx.save(); ctx.shadowColor="#5eeaff"; ctx.shadowBlur=7;
@@ -5472,7 +5593,7 @@ function specialText(type,level){
       if (level>=2) return "검은 정장에 중절모 · 배치 제한 5";
       return "권총 사격 · Lv5에서 더 고드파더로 변신해 부하 소환 · 배치 제한 5";
     case "rugpull": return "해킹: 18초마다 화면에서 공격력 가장 큰 적을 우리 편으로 (보스 오버클럭은 방화벽으로 불가 · 러그풀 여러 개여도 쿨타임 공유) + 전류 연쇄 "+st.chain+"명 · "+Math.round(st.slow*100)+"% 느려짐 · 보스 누적 3마리 처치 보상 캐릭터";
-    case "overclock": return "붉은 코드 줄이 뻗어 큰 붉은 가시가 솟아오르는 범위 공격 반경 "+fmt1(st.splash)+"칸 · 보스 누적 3마리 처치 보상 캐릭터";
+    case "overclock": return "붉은 코드 줄이 뻗어 큰 붉은 가시가 솟아오르는 범위 공격 반경 "+fmt1(st.splash)+"칸 · 가시에 적을 맞힐 때마다 공격력 +2%씩 쌓여 다음 가시가 더 세짐 (최대 +100% = 2배, 머리 위에 빨갛게 표시) · 보스 누적 3마리 처치 보상 캐릭터";
     default: return "빠른 기본 공격";
   }
 }
@@ -5553,11 +5674,12 @@ function refreshSelected(){
   body.innerHTML=
     '<p style="margin:0;font-size:16px"><strong>'+name+'</strong> <span class="lv-pips">'+pips+'</span> Lv'+t.level+' / '+max+'</p>'+
     '<div class="sel-grid">'+
-      '<div class="cell"><div class="k">공격력</div><div class="v">'+fmt(st.dmg)+'</div></div>'+
+      '<div class="cell"><div class="k">공격력</div><div class="v" id="selAtkVal">'+fmt(st.dmg+(t.type==="overclock"?spikeBonusDmg(t):0))+'</div></div>'+
       '<div class="cell"><div class="k">사거리</div><div class="v">'+fmt1(st.range)+'칸</div></div>'+
       '<div class="cell"><div class="k">초당 공격</div><div class="v">'+fmt1(st.rate)+'회</div></div>'+
     '</div>'+
     '<p class="tip">'+specialText(t.type,t.level)+
+      (t.type==="overclock"?'<span id="selSpikeTip"> · 지금 가시 누적 +'+fmt(spikeBonusDmg(t))+' (+'+Math.round(spikeBonusPct(t)*100)+'%)</span>':'')+
       (t.buffPctNow>0?' · 지금 사령관 버프 +'+Math.round(t.buffPctNow*100)+'% 받는 중':'')+'</p>'+
     '<div class="sel-actions" style="margin-top:12px">'+upBtn+
       '<button class="btn-sell" id="sellBtn">판매 · +'+sellValue(t)+' 골드</button></div>';
@@ -5725,11 +5847,12 @@ function refreshPvpSelected(){
   body.innerHTML=
     '<p style="margin:0;font-size:16px"><strong>'+name+'</strong> <span class="lv-pips">'+pips+'</span> Lv'+t.level+' / '+max+'</p>'+
     '<div class="sel-grid">'+
-      '<div class="cell"><div class="k">공격력</div><div class="v">'+fmt(st.dmg)+'</div></div>'+
+      '<div class="cell"><div class="k">공격력</div><div class="v" id="pvpSelAtkVal">'+fmt(st.dmg+(t.type==="overclock"?spikeBonusDmg(t):0))+'</div></div>'+
       '<div class="cell"><div class="k">사거리</div><div class="v">'+fmt1(st.range)+'칸</div></div>'+
       '<div class="cell"><div class="k">초당 공격</div><div class="v">'+fmt1(st.rate)+'회</div></div>'+
     '</div>'+
     '<p class="tip">체력 '+fmt(Math.max(0,Math.ceil(t.hp)))+' / '+fmt(t.maxHp)+' (오버클럭 포격에 파괴될 수 있어요) · '+specialText(t.type,t.level).replace(/배치 제한 \d+/g,"PvP 무제한 배치")+
+      (t.type==="overclock"?'<span id="pvpSelSpikeTip"> · 지금 가시 누적 +'+fmt(spikeBonusDmg(t))+' (+'+Math.round(spikeBonusPct(t)*100)+'%)</span>':'')+
       (t.buffPctNow>0?' · 지금 사령관 버프 +'+Math.round(t.buffPctNow*100)+'% 받는 중':'')+'</p>'+
     '<div class="sel-actions" style="margin-top:12px">'+upBtn+
       '<button class="btn-sell" id="pvpSellBtn">판매 · +'+sellValue(t)+' 골드</button></div>';
@@ -5861,6 +5984,21 @@ function refreshWavePreview(){
 }
 function refreshDynamic(){
   var s=playState;
+  /* 선택한 오버클럭의 쌓이는 공격력을 패널에도 실시간 반영 (버튼은 다시 만들지 않음) */
+  var selOc=selectedTower();
+  if (selOc && selOc.type==="overclock"){
+    var atkEl=$("selAtkVal"), tipEl=$("selSpikeTip");
+    if (atkEl) atkEl.textContent=fmt(towerStats(selOc).dmg+spikeBonusDmg(selOc));
+    if (tipEl) tipEl.textContent=" · 지금 가시 누적 +"+fmt(spikeBonusDmg(selOc))+
+      " (+"+Math.round(spikeBonusPct(selOc)*100)+"%)";
+  }
+  var pvpSelOc=selectedPvpTower();
+  if (pvpSelOc && pvpSelOc.type==="overclock"){
+    var pAtkEl=$("pvpSelAtkVal"), pTipEl=$("pvpSelSpikeTip");
+    if (pAtkEl) pAtkEl.textContent=fmt(towerStats(pvpSelOc).dmg+spikeBonusDmg(pvpSelOc));
+    if (pTipEl) pTipEl.textContent=" · 지금 가시 누적 +"+fmt(spikeBonusDmg(pvpSelOc))+
+      " (+"+Math.round(spikeBonusPct(pvpSelOc)*100)+"%)";
+  }
   $("stGold").textContent=unlimitedGold?"∞":fmt(s.gold);
   $("stLives").textContent=s.lives;
   $("stWave").textContent=s.wave;
@@ -6103,9 +6241,9 @@ function drawChart(){
 }
 /* ---- 모드 전환 ---- */
 var HINTS={
-  play:"<b>플레이 방법</b> 파란빛 러그풀·붉은빛 오버클럭 카드는 PvP에서 보스 오버클럭을 누적 3마리 처치하면 해금돼 플레이 상점에서도 살 수 있어요(해금 전에는 잠긴 카드로 처치 수가 보여요). ① 상점에서 캐릭터 카드를 고르고 ② 사이보그 성 맵의 빈 칸을 눌러 배치한 뒤 ③ <b>웨이브 시작</b>을 누르세요. 몬스터가 많이 몰려와요. <b>웨이브가 진행 중일 때도</b> 배치한 캐릭터를 눌러 바로 업그레이드·판매할 수 있어요(키보드 U 업그레이드 · S 판매). <b>자동 저장</b>돼서 골드·웨이브·배치한 캐릭터와 해금 상태가 새로고침해도 이어져요(위쪽 ✓ 저장됨 표시).",
+  play:"<b>플레이 방법</b> 파란빛 러그풀·붉은빛 오버클럭 카드는 PvP에서 보스 오버클럭을 누적 3마리 처치하면 해금돼 플레이 상점에서도 살 수 있어요(해금 전에는 잠긴 카드로 처치 수가 보여요). 우리 편 <b>오버클럭</b>은 가시에 적을 맞힐 때마다 공격력이 +2%씩 쌓여 최대 2배까지 세져요(머리 위 빨간 표시). ① 상점에서 캐릭터 카드를 고르고 ② 사이보그 성 맵의 빈 칸을 눌러 배치한 뒤 ③ <b>웨이브 시작</b>을 누르세요. 몬스터가 많이 몰려와요. <b>웨이브가 진행 중일 때도</b> 배치한 캐릭터를 눌러 바로 업그레이드·판매할 수 있어요(키보드 U 업그레이드 · S 판매). <b>자동 저장</b>돼서 골드·웨이브·배치한 캐릭터와 해금 상태가 새로고침해도 이어져요(위쪽 ✓ 저장됨 표시).",
   sim:"<b>시뮬레이터 방법</b> 타워·적 수치를 슬라이더로 바꾸고 <b>자동 전투 실행</b>을 누르면, 타워가 길목에 자동 배치돼 싸우고 처치·누수·DPS 결과가 나와요.",
-  pvp:"<b>AI PvP 방법</b> 모든 캐릭터가 <b>500골드 · 풀레벨</b>로 바로 나와요. 왼쪽 파란 <b>내 진영</b>에 배치하고 <b>전투 시작</b>을 누르세요. <b>포격은 처음부터</b> 시작 직후 예고가 뜨고 25초마다 이어져요. <b>부하(더 고드파더)</b>를 배치하면 소환된 <b>초록 부하를 손가락으로 끌어 빨간 조준 원 안에 세워</b> 포격을 몸으로 막을 수 있어요. 오버클럭은 상대 팀에서 30초마다 나와 극악 패턴으로 포격하고, 처치할 때마다 AI 성에 1,000 피해가 들어가요. <b>보스 오버클럭 누적 3마리 처치</b>하면 파란 <b>러그풀</b>과 빨간 <b>오버클럭</b> 카드가 해금돼요. 러그풀은 18초마다 화면에서 <b>공격력이 가장 큰 적</b>을 해킹해 우리 편으로 만들어요(보스 오버클럭은 방화벽으로 불가). <b>같은 카드를 다시 눌러 선택을 해제하고 빈 곳을 누르면 우리 편 전원 모여서 피하기</b> — 배치한 캐릭터 전부(화살탑·대포탑·냉기탑·번개탑·사령관·폭탄병·시간 조절기·더 고드파더·러그풀·오버클럭)와 소환된 부하 전원이 클릭한 곳으로 모였다가 몇 초 뒤 원래 자리로 돌아와요."
+  pvp:"<b>AI PvP 방법</b> 모든 캐릭터가 <b>500골드 · 풀레벨</b>로 바로 나와요. 왼쪽 파란 <b>내 진영</b>에 배치하고 <b>전투 시작</b>을 누르세요. <b>포격은 처음부터</b> 시작 직후 예고가 뜨고 25초마다 이어져요. <b>부하(더 고드파더)</b>를 배치하면 소환된 <b>초록 부하를 손가락으로 끌어 빨간 조준 원 안에 세워</b> 포격을 몸으로 막을 수 있어요. 오버클럭은 상대 팀에서 30초마다 나와 극악 패턴으로 포격하고, 처치할 때마다 AI 성에 1,000 피해가 들어가요. <b>보스 오버클럭 누적 3마리 처치</b>하면 파란 <b>러그풀</b>과 빨간 <b>오버클럭</b> 카드가 해금돼요. 러그풀은 18초마다 화면에서 <b>공격력이 가장 큰 적</b>을 해킹해 우리 편으로 만들어요(보스 오버클럭은 방화벽으로 불가). 우리 편 <b>오버클럭</b>은 가시에 적을 맞힐 때마다 공격력이 +2%씩 쌓여 최대 2배까지 세져요(머리 위 빨간 표시). <b>같은 카드를 다시 눌러 선택을 해제하고 빈 곳을 누르면 우리 편 전원 모여서 피하기</b> — 배치한 캐릭터 전부(화살탑·대포탑·냉기탑·번개탑·사령관·폭탄병·시간 조절기·더 고드파더·러그풀·오버클럭)와 소환된 부하 전원이 클릭한 곳으로 모였다가 몇 초 뒤 원래 자리로 돌아와요."
 };
 function setMode(mode){
   currentMode=mode;
@@ -6312,7 +6450,7 @@ function tapCell(col,row,px,py){
   var t={
     id:nextId++,type:s.placingType,col:cell.col,row:cell.row,
     x:(cell.col+0.5)*CELL,y:(cell.row+0.5)*CELL,
-    level:1,invested:b.cost,cooldown:0,angle:-Math.PI/2,flash:0,buffPctNow:0
+    level:1,invested:b.cost,cooldown:0,angle:-Math.PI/2,flash:0,buffPctNow:0,spikeBonusPct:0
   };
   s.towers.push(t);
   s.selectedId=t.id;
@@ -6582,7 +6720,7 @@ var PREVIEW_MOTIONS={
   frost:"냉기 결정 · 적 느려짐", lightning:"번개 연쇄 공격",
   commander:"응원 버프 + 사격", bomber:"박격포 폭탄 · 작은 로봇",
   timekeeper:"시간 파동 · 느려짐 오라", minion:"총 사격 · 부하 소환",
-  rugpull:"해킹 전류 연쇄", overclock:"붉은 코드 가시 공격"
+  rugpull:"해킹 전류 연쇄 · TV 지지직", overclock:"붉은 코드 가시 공격"
 };
 var previewOpen=false, previewBuilt=false;
 var previewItems=[], previewSelected="arrow", previewStageCtx=null;
@@ -6597,7 +6735,7 @@ function makePreviewItem(type,idx){
   s.time=idx*0.37;
   var tower={id:nextId++, type:type, col:0, row:0, x:64, y:112, level:level,
              invested:0, cooldown:0.2+idx*0.14, angle:0, flash:0,
-             buffPctNow:0, rateBuffNow:0};
+             buffPctNow:0, rateBuffNow:0, spikeBonusPct:0};
   s.towers.push(tower);
   var multi=(type==="lightning"||type==="rugpull"||type==="cannon"||
              type==="bomber"||type==="overclock");
